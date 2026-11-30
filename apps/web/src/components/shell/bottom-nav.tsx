@@ -31,7 +31,7 @@ function BarLink({
       <span className="relative">
         <item.icon className="size-5" strokeWidth={active ? 2.4 : 2} />
         {badge ? (
-          <span className="absolute -right-2.5 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-destructive px-0.5 text-[8px] font-bold text-white">
+          <span className="absolute -right-2.5 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">
             {badge > 9 ? "9+" : badge}
           </span>
         ) : null}

@@ -5,6 +5,7 @@ import { notifyOps } from "@/lib/ops-mail";
 import { quoteServices, SERVICES, type ServiceKey } from "@/lib/pricing";
 import { initiateHostedPayment } from "@/lib/paynow";
 import { createCheckoutSession } from "@/lib/stripe";
+import { hasBankDetails, hasDirectDetails, hasWhatsApp, PAYMENT_BANK, PAYMENT_DIRECT, PAYMENT_WHATSAPP } from "@/lib/payment-details";
 
 /*
  * Public service application → lead + payment initiation.
@@ -57,22 +58,23 @@ function ref(): string {
 
 const BANK_INSTRUCTIONS = (amount: number, reference: string) =>
   `Transfer $${amount.toFixed(2)} to:\n` +
-  `Account Name: Solabliss Zimbabwe Pvt Ltd\n` +
-  `Bank: FBC Bank\n` +
-  `Branch: FBC Center Branch\n` +
-  `USD Account: 6870465460146\n` +
+  `Account Name: ${PAYMENT_BANK.accountName}\n` +
+  `Bank: ${PAYMENT_BANK.institution}\n` +
+  `Branch: ${PAYMENT_BANK.branch}\n` +
+  `USD Account: ${PAYMENT_BANK.accountNumber}\n` +
   `Reference: ${reference}`;
 
 const DIRECT_INSTRUCTIONS = (amount: number, reference: string) =>
   `Send $${amount.toFixed(2)} via EcoCash or InnBucks to:\n` +
-  `Number: +263 77 390 9307\n` +
-  `Name: Munyaradzi J Muzvidziwa\n` +
+  `Number: ${PAYMENT_DIRECT.number}\n` +
+  `Name: ${PAYMENT_DIRECT.accountName}\n` +
   `Reference: ${reference}`;
 
-const POP_NOTE =
-  "\n\nAfter paying, send your proof of payment on WhatsApp to +263 71 856 0128 " +
-  "with your name, email, phone and transaction reference — we'll activate your " +
-  "account as soon as it's confirmed.";
+const POP_NOTE = hasWhatsApp
+  ? `\n\nAfter paying, send your proof of payment on WhatsApp to +${PAYMENT_WHATSAPP} ` +
+    "with your name, email, phone and transaction reference — we'll activate your " +
+    "account as soon as it's confirmed."
+  : "";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -113,6 +115,15 @@ export async function POST(req: Request) {
       { ok: false, error: "sender name required — it must match the name on the mobile money transfer" },
       { status: 400 },
     );
+  }
+  if (manual) {
+    const configured = v.payment.method === "bank_transfer" ? hasBankDetails : hasDirectDetails;
+    if (!configured) {
+      return NextResponse.json(
+        { ok: false, error: "this payment method is not configured — please choose another" },
+        { status: 503 },
+      );
+    }
   }
 
   const { data: lead, error: leadErr } = await db

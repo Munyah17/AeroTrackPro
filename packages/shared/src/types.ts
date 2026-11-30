@@ -1,5 +1,8 @@
 /** Shared domain models for AeroTrack Pro (frontend + backend + mobile). */
 
+/** Default map viewport — Harare, Zimbabwe. */
+export const MAP_CENTER: [number, number] = [31.0522, -17.8292];
+
 export type VehicleStatus = "moving" | "stopped" | "idle" | "offline" | "parked";
 
 export type AssetKind =

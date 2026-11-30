@@ -23,7 +23,11 @@ const env = Object.fromEntries(
 );
 const URL = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
 const SRK = env.SUPABASE_SERVICE_ROLE_KEY;
-const MGMT_TOKEN = "sbp_fcb79eab0f525f8af196a22911af900cb998ef56";
+const MGMT_TOKEN = env.SUPABASE_MGMT_TOKEN ?? process.env.SUPABASE_MGMT_TOKEN;
+if (!MGMT_TOKEN) {
+  console.error("SUPABASE_MGMT_TOKEN is required (Supabase account access token).");
+  process.exit(1);
+}
 const PROJECT = URL.match(/https:\/\/([^.]+)\./)[1];
 const TENANT = "00000000-0000-4000-8000-000000000001";
 

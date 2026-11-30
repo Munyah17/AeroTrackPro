@@ -607,7 +607,7 @@ export default function OnboardDevicePage() {
                     </span>
                     <ChevronDown className="size-4 opacity-50" />
                   </PopoverTrigger>
-                  <PopoverContent className="w-[420px] p-0" align="start">
+                  <PopoverContent className="w-[min(420px,calc(100vw-2rem))] p-0" align="start">
                     <Command>
                       <CommandInput placeholder="Type to search — e.g. Sinotrack, GT02, GF-09…" />
                       <CommandList className="max-h-72">

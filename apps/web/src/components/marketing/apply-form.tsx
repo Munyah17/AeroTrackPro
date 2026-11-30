@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, CircleAlert, Landmark, Loader2, Smartphone } from "lucide-react";
 import { SERVICES, type ServiceKey } from "@/lib/pricing";
+import { hasBankDetails, hasDirectDetails, hasWhatsApp, PAYMENT_BANK, PAYMENT_DIRECT, PAYMENT_WHATSAPP } from "@/lib/payment-details";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,6 @@ import { Label } from "@/components/ui/label";
 type PaymentMethod = "paynow" | "stripe_card" | "bank_transfer" | "direct_transfer";
 
 const MANUAL_METHODS: PaymentMethod[] = ["bank_transfer", "direct_transfer"];
-const WHATSAPP_POP = "263718560128";
 
 type Phase =
   | { step: "form" }
@@ -151,10 +151,10 @@ export function ApplyForm() {
         <p className="mx-auto mt-3 max-w-md whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
           {phase.instructions}
         </p>
-        {phase.step === "done" && MANUAL_METHODS.includes(method) && (
+        {phase.step === "done" && MANUAL_METHODS.includes(method) && hasWhatsApp && (
           <Button className="mt-5 rounded-xl" onClick={() => {
             const text = `Proof of payment — ${phase.reference}\nName: ${name}\nEmail: ${email || "—"}\nPhone: ${phone}\nTransaction ref: ${txnReference}`;
-            window.open(`https://wa.me/${WHATSAPP_POP}?text=${encodeURIComponent(text)}`, "_blank");
+            window.open(`https://wa.me/${PAYMENT_WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank");
           }}>
             Send PoP on WhatsApp
           </Button>
@@ -264,7 +264,7 @@ export function ApplyForm() {
       <div className="mt-2 grid gap-2">
         {(
           [
-            { id: "bank_transfer", icon: Landmark, img: null, label: "Bank transfer — FBC Bank", hint: "manual confirmation" },
+            { id: "bank_transfer", icon: Landmark, img: null, label: `Bank transfer${PAYMENT_BANK.institution ? ` — ${PAYMENT_BANK.institution}` : ""}`, hint: "manual confirmation" },
             { id: "direct_transfer", icon: null, img: "/ecocash-banner.png", label: "EcoCash / InnBucks direct transfer", hint: "send to our number" },
           ] as const
         ).map((m) => (
@@ -306,17 +306,23 @@ export function ApplyForm() {
                 </p>
                 <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                   {m.id === "bank_transfer" ? (
+                    hasBankDetails ? (
+                      <>
+                        <dt className="text-muted-foreground">Account Name</dt><dd className="font-medium">{PAYMENT_BANK.accountName}</dd>
+                        <dt className="text-muted-foreground">Bank</dt><dd className="font-medium">{PAYMENT_BANK.institution}</dd>
+                        <dt className="text-muted-foreground">Branch</dt><dd className="font-medium">{PAYMENT_BANK.branch}</dd>
+                        <dt className="text-muted-foreground">USD Account</dt><dd className="font-medium">{PAYMENT_BANK.accountNumber}</dd>
+                      </>
+                    ) : (
+                      <dd className="col-span-2 text-muted-foreground">Payment details will be shown with your reference after submitting.</dd>
+                    )
+                  ) : hasDirectDetails ? (
                     <>
-                      <dt className="text-muted-foreground">Account Name</dt><dd className="font-medium">Solabliss Zimbabwe Pvt Ltd</dd>
-                      <dt className="text-muted-foreground">Bank</dt><dd className="font-medium">FBC Bank</dd>
-                      <dt className="text-muted-foreground">Branch</dt><dd className="font-medium">FBC Center Branch</dd>
-                      <dt className="text-muted-foreground">USD Account</dt><dd className="font-medium">6870465460146</dd>
+                      <dt className="text-muted-foreground">Number</dt><dd className="font-medium">{PAYMENT_DIRECT.number}</dd>
+                      <dt className="text-muted-foreground">Name</dt><dd className="font-medium">{PAYMENT_DIRECT.accountName}</dd>
                     </>
                   ) : (
-                    <>
-                      <dt className="text-muted-foreground">Number</dt><dd className="font-medium">+263 77 390 9307</dd>
-                      <dt className="text-muted-foreground">Name</dt><dd className="font-medium">Munyaradzi J Muzvidziwa</dd>
-                    </>
+                    <dd className="col-span-2 text-muted-foreground">Payment details will be shown with your reference after submitting.</dd>
                   )}
                   <dt className="text-muted-foreground">Amount</dt><dd className="font-medium">${total.toFixed(2)}</dd>
                 </dl>

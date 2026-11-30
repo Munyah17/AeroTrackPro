@@ -133,12 +133,12 @@ export default function VehiclesPage() {
                         <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                           <Car className="size-4" />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <div className="flex items-center gap-1.5 text-[13.5px] font-semibold">
-                            {v.name || v.plate}
-                            {v.favourite && <Star className="size-3 fill-warning text-warning" />}
+                            <span className="truncate">{v.name || v.plate}</span>
+                            {v.favourite && <Star className="size-3 shrink-0 fill-warning text-warning" />}
                           </div>
-                          <div className="text-xs text-muted-foreground">
+                          <div className="truncate text-xs text-muted-foreground">
                             {v.name && v.plate && v.name !== v.plate ? `${v.plate} · ` : ""}
                             {v.make} {v.model} · {v.year}
                           </div>

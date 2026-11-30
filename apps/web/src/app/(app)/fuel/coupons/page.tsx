@@ -172,7 +172,7 @@ export default function FuelCouponsPage() {
           .subscribe();
         cleanup = () => void supabase.removeChannel(channel);
       } catch {
-        // Stay in demo mode on any failure.
+        // Leave the list empty — never simulate rows.
       }
     })();
 
@@ -207,72 +207,59 @@ export default function FuelCouponsPage() {
 
     const expiresAt = new Date(Date.now() + parseInt(form.validDays || "30") * DAY).toISOString();
 
-    if (live && ctxRef.current) {
-      setIssuing(true);
-      try {
-        const { supabase } = await import("@/lib/supabase");
-        const rows = Array.from({ length: qty }, () => ({
-          tenant_id: ctxRef.current!.tenantId,
-          issued_by: ctxRef.current!.userId,
-          code: generateCode(),
-          amount_usd: amount,
-          litres,
-          fuel_type: form.fuelType,
-          driver_id: null,
-          driver_name: form.driver || null,
-          vehicle_id: null,
-          notes: null,
-          expires_at: expiresAt,
-        }));
-        const { data, error } = await supabase.from("fuel_coupons").insert(rows).select();
-        if (error) {
-          toast.error(error.code === "23505" ? "Code collision — please retry" : error.message);
-          return;
-        }
-        // Realtime also delivers these; applyCouponEvent dedupes by code.
-        const fresh = (data ?? []).map(toCoupon);
-        setCoupons((prev) => [
-          ...fresh.filter((f) => !prev.some((c) => c.code === f.code)),
-          ...prev,
-        ]);
-        setIssueOpen(false);
-        if (qty === 1 && fresh[0]) setViewing(fresh[0]);
-        toast.success(`${qty} coupon${qty > 1 ? "s" : ""} issued`);
-      } catch {
-        toast.error("Failed to issue coupons");
-      } finally {
-        setIssuing(false);
-      }
+    if (!live || !ctxRef.current) {
+      toast.error("Coupons are unavailable — could not connect to the database");
       return;
     }
 
-    const fresh: Coupon[] = Array.from({ length: qty }, () => ({
-      code: generateCode(),
-      amountUsd: amount,
-      litres,
-      fuelType: form.fuelType,
-      status: "active" as const,
-      driver: form.driver || undefined,
-      createdAt: new Date().toISOString(),
-      expiresAt,
-    }));
-    setCoupons((prev) => [...fresh, ...prev]);
-    setIssueOpen(false);
-    if (qty === 1) setViewing(fresh[0]!);
-    toast.success(`${qty} coupon${qty > 1 ? "s" : ""} issued`);
+    const { supabase } = await import("@/lib/supabase");
+    setIssuing(true);
+    try {
+      const rows = Array.from({ length: qty }, () => ({
+        tenant_id: ctxRef.current!.tenantId,
+        issued_by: ctxRef.current!.userId,
+        code: generateCode(),
+        amount_usd: amount,
+        litres,
+        fuel_type: form.fuelType,
+        driver_id: null,
+        driver_name: form.driver || null,
+        vehicle_id: null,
+        notes: null,
+        expires_at: expiresAt,
+      }));
+      const { data, error } = await supabase.from("fuel_coupons").insert(rows).select();
+      if (error) {
+        toast.error(error.code === "23505" ? "Code collision — please retry" : error.message);
+        return;
+      }
+      // Realtime also delivers these; applyCouponEvent dedupes by code.
+      const fresh = (data ?? []).map(toCoupon);
+      setCoupons((prev) => [
+        ...fresh.filter((f) => !prev.some((c) => c.code === f.code)),
+        ...prev,
+      ]);
+      setIssueOpen(false);
+      if (qty === 1 && fresh[0]) setViewing(fresh[0]);
+      toast.success(`${qty} coupon${qty > 1 ? "s" : ""} issued`);
+    } catch {
+      toast.error("Failed to issue coupons");
+    } finally {
+      setIssuing(false);
+    }
   };
 
   const voidCoupon = async (c: Coupon) => {
-    if (live && c.id) {
-      try {
-        const { supabase } = await import("@/lib/supabase");
-        const { error } = await supabase.from("fuel_coupons").update({ status: "void" }).eq("id", c.id);
-        if (error) return toast.error(error.message);
-      } catch {
-        return toast.error("Failed to void coupon");
-      }
-    } else {
-      setCoupons((prev) => prev.map((x) => (x.code === c.code ? { ...x, status: "void" as const } : x)));
+    if (!live || !c.id) {
+      toast.error("Coupon cannot be voided — not connected to the database");
+      return;
+    }
+    try {
+      const { supabase } = await import("@/lib/supabase");
+      const { error } = await supabase.from("fuel_coupons").update({ status: "void" }).eq("id", c.id);
+      if (error) return toast.error(error.message);
+    } catch {
+      return toast.error("Failed to void coupon");
     }
     toast.success(`${c.code} voided`);
   };

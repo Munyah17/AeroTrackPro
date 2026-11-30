@@ -93,9 +93,9 @@ function FleetCommand({ brand }: { brand: BrandConfig }) {
           <div className="flex h-56 items-end rounded-2xl p-4 sm:h-72" style={{ background: `linear-gradient(160deg, ${brand.primary}, #07111f)` }}>
             <div className="grid w-full grid-cols-3 gap-2">
               {[
-                ["128", "Vehicles online"],
-                ["6", "Open alerts"],
-                ["24/7", "Live desk"],
+                ["Live", "GPS positions"],
+                ["Alerts", "Instant notifications"],
+                ["24/7", "Fleet monitoring"],
               ].map(([value, label]) => (
                 <div key={label} className="rounded-xl bg-black/25 p-3">
                   <div className="text-lg font-bold">{value}</div>
@@ -113,9 +113,9 @@ function FleetCommand({ brand }: { brand: BrandConfig }) {
 
 function TrackerStore({ brand }: { brand: BrandConfig }) {
   const plans = [
-    { name: "Personal", price: "$6", detail: "One car, the phone app, and trip history." },
-    { name: "Family", price: "$14", detail: "Up to four vehicles and shared alerts." },
-    { name: "Business", price: "$7", detail: "Per vehicle, with a desk login for the office." },
+    { name: "Starter", price: "Custom", suffix: "", detail: "For individuals and small fleets getting started." },
+    { name: "Fleet", price: "Custom", suffix: "", detail: "Multi-vehicle operations with a shared desk login." },
+    { name: "Enterprise", price: "Custom", suffix: "", detail: "White-label branding, reseller tools and support." },
   ];
   return (
     <div data-brand={brand.name} data-template="tracker-store" className="min-h-dvh bg-[#f6f7fb] text-foreground">
@@ -139,7 +139,7 @@ function TrackerStore({ brand }: { brand: BrandConfig }) {
               <div className="text-sm font-semibold" style={{ color: brand.primary }}>{plan.name}</div>
               <div className="mt-2 text-3xl font-bold">
                 {plan.price}
-                <span className="text-sm font-medium text-muted-foreground"> / vehicle</span>
+                {plan.suffix && <span className="text-sm font-medium text-muted-foreground"> {plan.suffix}</span>}
               </div>
               <p className="mt-3 text-sm text-muted-foreground">{plan.detail}</p>
               <Link
@@ -172,9 +172,9 @@ function OperationsDesk({ brand }: { brand: BrandConfig }) {
       </header>
       <div className="grid grid-cols-1 border-b sm:grid-cols-3">
         {[
-          ["42", "Online now"],
-          ["3", "Alerts today"],
-          ["1,280 km", "Driven today"],
+          ["GPS", "Live positions"],
+          ["SMS", "Instant alerts"],
+          ["24/7", "Fleet monitoring"],
         ].map(([value, label]) => (
           <div key={label} className="px-4 py-4 sm:px-8">
             <div className="text-2xl font-bold" style={{ color: brand.primary }}>{value}</div>

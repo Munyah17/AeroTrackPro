@@ -23,22 +23,16 @@ interface Garage {
 
 const LS_KEY = "at-fleet-garages";
 
-const SEED: Garage[] = [
-  { id: "g1", name: "Borrowdale Auto Services", area: "Borrowdale, Harare", phone: "+263 242 885 100", services: "Service, Tyres, Diagnostics" },
-  { id: "g2", name: "Msasa Motor Works", area: "Msasa, Harare", phone: "+263 242 486 200", services: "Engine, Gearbox, Panel beating" },
-  { id: "g3", name: "City Tyre & Fitment", area: "CBD, Harare", phone: "+263 77 123 4567", services: "Tyres, Alignment, Batteries" },
-];
-
 function load(): Garage[] {
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) return JSON.parse(raw);
   } catch { /* fall through */ }
-  return SEED;
+  return [];
 }
 
 export default function FleetGaragesPage() {
-  const [garages, setGarages] = useState<Garage[]>(SEED);
+  const [garages, setGarages] = useState<Garage[]>([]);
   const [query, setQuery] = useState("");
   const [form, setForm] = useState({ name: "", area: "", phone: "", services: "" });
   const [adding, setAdding] = useState(false);
@@ -123,7 +117,7 @@ export default function FleetGaragesPage() {
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-5 py-10 text-center text-muted-foreground">
-                  Garages not found
+                  {garages.length === 0 ? "No garages yet — add your first service point" : "No garages match your search"}
                 </td>
               </tr>
             )}

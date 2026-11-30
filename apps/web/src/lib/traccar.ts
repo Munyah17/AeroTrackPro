@@ -9,7 +9,7 @@ import "server-only";
  *   outbound: our UI -> this client -> Traccar REST -> device wire protocol
  *
  * Environment:
- *   TRACCAR_BASE_URL        e.g. http://5.9.87.12:8082
+ *   TRACCAR_BASE_URL        e.g. http://traccar.example.com:8082
  *   TRACCAR_TOKEN           session token (POST /api/session/token) — preferred
  *   TRACCAR_EMAIL + TRACCAR_PASSWORD  fallback: JSESSIONID login, auto re-auth
  *   TRACCAR_FORWARD_SECRET  shared secret for inbound forwarded payloads.
@@ -37,12 +37,15 @@ export function traccarConfigured(): boolean {
  * Traccar's forwarder can't compute signatures; a static secret is the
  * practical control. Set TRACCAR_FORWARD_SECRET and embed it in the
  * forward URL (?key=...) or as a static header via forward.header.
- * Unset = open (local development only) — a warning is logged once.
+ * Unset = open in development only; in production an unset secret denies
+ * all forwarded payloads — an open ingest endpoint lets anyone write
+ * positions for any device whose IMEI they can guess.
  */
 let warnedMissingSecret = false;
 
 export function verifyForwardSecret(req: Request): boolean {
   if (!FORWARD_SECRET) {
+    if (process.env.NODE_ENV === "production") return false;
     if (!warnedMissingSecret) {
       console.warn("[traccar] TRACCAR_FORWARD_SECRET unset — inbound forwarding is open (dev only)");
       warnedMissingSecret = true;

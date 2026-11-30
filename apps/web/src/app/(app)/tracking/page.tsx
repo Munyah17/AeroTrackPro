@@ -163,7 +163,7 @@ function VehicleSummary({
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-border/60 bg-background/60 px-2.5 py-2.5">
             <s.icon className="size-3.5 text-muted-foreground" />
@@ -186,7 +186,7 @@ function VehicleSummary({
           {vehicleLine && (
             <div className="truncate pb-2 text-center text-[11.5px] text-muted-foreground">{vehicleLine}</div>
           )}
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
             {advancedStats.map((s) => (
               <div key={s.label} className="rounded-xl border border-border/60 bg-background/60 px-2.5 py-2.5">
                 <s.icon className="size-3.5 text-muted-foreground" />
@@ -303,7 +303,7 @@ export default function TrackingPage() {
 
   const filters = (
     <Tabs value={filter} onValueChange={(v) => setFilter(v as StatusFilter)}>
-      <TabsList className="grid h-8 w-full grid-cols-4 rounded-lg p-0.5">
+      <TabsList className="grid h-8 w-full grid-cols-2 rounded-lg p-0.5 min-[420px]:grid-cols-4">
         {(["all", "online", "sleeping", "offline"] as const).map((f) => (
           <TabsTrigger key={f} value={f} className="min-w-0 truncate rounded-md px-0.5 text-[10.5px] capitalize">
             {f}

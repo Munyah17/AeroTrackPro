@@ -2,15 +2,10 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "@aerotrack/shared";
 
 // NEXT_PUBLIC_* values are public-by-design (shipped to every browser; RLS
-// enforces access), so the real project URL + anon key are safe defaults —
-// keeps public live-data pages (vehicle guides, device catalogue) working
-// even where deployment env vars aren't configured.
-export const SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  "https://jmeokeatxqbiblxabvpq.supabase.co";
-export const SUPABASE_ANON_KEY =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImptZW9rZWF0eHFiaWJseGFidnBxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxODY1MzAsImV4cCI6MjEwODc2MjUzMH0.43AsZoOEzt_kDBHF1Lva5fjLAVXasicztpVWVxlUej0";
+// enforces access). No hardcoded fallback: a missing env is a broken deploy
+// and should fail loudly at build/boot, not silently point at a project.
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
 const supabaseUrl = SUPABASE_URL;
 const supabaseAnonKey = SUPABASE_ANON_KEY;
