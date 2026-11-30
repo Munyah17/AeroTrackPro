@@ -96,12 +96,15 @@ export function clearFleetCache() {
 export function useFleet(): {
   vehicles: Vehicle[];
   live: boolean;
+  /** True once the first fleet fetch has settled (success or failure). */
+  ready: boolean;
   trails: Record<string, [number, number][]>;
   /** Device ids shared INTO this tenant by another account (binding). */
   sharedDeviceIds: Set<string>;
 } {
   const [fleet, setFleet] = useState<Vehicle[]>(cachedFleet);
   const [live, setLive] = useState(cachedFleet.length > 0);
+  const [ready, setReady] = useState(cachedFleet.length > 0);
   const [trails, setTrails] = useState<Record<string, [number, number][]>>({});
   const [sharedDeviceIds, setSharedDeviceIds] = useState<Set<string>>(new Set());
   const refreshTick = useLiveRefreshTick();
@@ -147,6 +150,7 @@ export function useFleet(): {
           ]);
 
         if (cancelled) return;
+        setReady(true);
         if (vErr || pErr) {
           setFleet([]);
           return;
@@ -301,6 +305,7 @@ export function useFleet(): {
         };
       } catch {
         /* leave the fleet empty — never simulate */
+        if (!cancelled) setReady(true);
       }
     };
 
@@ -312,5 +317,5 @@ export function useFleet(): {
     };
   }, [refreshTick]);
 
-  return { vehicles: fleet, live, trails, sharedDeviceIds };
+  return { vehicles: fleet, live, ready, trails, sharedDeviceIds };
 }

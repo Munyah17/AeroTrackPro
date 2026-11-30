@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, Compass, Crosshair, Fuel, Gauge, MapPin, Minus, Navigation, Plus, Route, Search, Signal, Star, X, Zap } from "lucide-react";
 import type { Vehicle } from "@aerotrack/shared";
@@ -198,7 +199,7 @@ function VehicleSummary({
       )}
 
       <div className="mt-3 flex gap-2">
-        <Button render={<a href={`/vehicles/${vehicle.id}`} />} size="sm" className="h-11 min-w-0 flex-1 gap-2 rounded-xl text-[13px] font-semibold shadow-card">
+        <Button render={<Link href={`/vehicles/${vehicle.id}`} />} size="sm" className="h-11 min-w-0 flex-1 gap-2 rounded-xl text-[13px] font-semibold shadow-card">
           Details &amp; trips <ChevronRight className="size-4" />
         </Button>
         <Button

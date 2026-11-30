@@ -138,8 +138,9 @@ export default function TrackersPage() {
     try {
       const { supabase } = await import("@/lib/supabase");
       const token = generateToken();
-      const { error } = await supabase.from("devices").update({ ingest_token: token }).eq("id", t.deviceId);
+      const { data, error } = await supabase.from("devices").update({ ingest_token: token }).eq("id", t.deviceId).select("id");
       if (error) throw error;
+      if (!data?.length) throw new Error("You don't have permission to edit this tracker");
       toast.success("New ingest URL generated — update the device with it");
       await load();
     } catch (err) {
@@ -155,8 +156,11 @@ export default function TrackersPage() {
     setBusy(true);
     try {
       const { supabase } = await import("@/lib/supabase");
-      const { error } = await supabase.from("devices").update({ name }).eq("id", renameTarget.deviceId);
+      /* .select() exposes RLS-filtered no-ops: an update the policy blocks
+         affects zero rows without raising an error. */
+      const { data, error } = await supabase.from("devices").update({ name }).eq("id", renameTarget.deviceId).select("id");
       if (error) throw error;
+      if (!data?.length) throw new Error("You don't have permission to rename this tracker");
       if (renameTarget.vehicleId) {
         await supabase.from("vehicles").update({ name }).eq("id", renameTarget.vehicleId);
       }
@@ -179,8 +183,9 @@ export default function TrackersPage() {
       if (deleteTarget.vehicleId) {
         await supabase.from("vehicles").delete().eq("id", deleteTarget.vehicleId);
       }
-      const { error } = await supabase.from("devices").delete().eq("id", deleteTarget.deviceId);
+      const { data, error } = await supabase.from("devices").delete().eq("id", deleteTarget.deviceId).select("id");
       if (error) throw error;
+      if (!data?.length) throw new Error("You don't have permission to delete this tracker");
       toast.success(`${deleteTarget.name || "Tracker"} removed`);
       setDeleteTarget(null);
       refreshAllLiveData();

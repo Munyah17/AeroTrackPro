@@ -56,7 +56,7 @@ const HISTORY_RANGES = [
 
 export default function VehicleDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { vehicles, live } = useFleet();
+  const { vehicles, ready } = useFleet();
   const { rows: drivers } = useDrivers();
   const { rows: trips } = useTrips();
   const { rows: maintenance } = useMaintenanceItems();
@@ -85,9 +85,10 @@ export default function VehicleDetailPage({ params }: { params: Promise<{ id: st
 
   const vehicle = vehicles.find((v) => v.id === id);
 
-  /* Live mode: the mock fleet renders first, so a live id that hasn't loaded
-     yet shows a loader instead of 404ing. */
-  if (!vehicle && live) {
+  /* Wait for the first fleet fetch before deciding the vehicle doesn't
+     exist — `live` is only true after a successful load, so gating on it
+     404'd on every fresh page load. */
+  if (!vehicle && !ready) {
     return (
       <PageContainer>
         <Skeleton className="h-40 w-full rounded-2xl" />
@@ -108,11 +109,15 @@ export default function VehicleDetailPage({ params }: { params: Promise<{ id: st
     setSaving(true);
     try {
       const { supabase } = await import("@/lib/supabase");
-      const { error } = await supabase
+      /* .select() returns the touched rows — an RLS-filtered update affects
+         zero rows WITHOUT raising an error, which used to fake a success. */
+      const { data, error } = await supabase
         .from("vehicles")
         .update({ name, plate: editPlate.trim() })
-        .eq("id", vehicle.id);
+        .eq("id", vehicle.id)
+        .select("id");
       if (error) throw error;
+      if (!data?.length) throw new Error("You don't have permission to edit this vehicle");
       toast.success("Vehicle renamed");
       setEditOpen(false);
       refreshAllLiveData();
