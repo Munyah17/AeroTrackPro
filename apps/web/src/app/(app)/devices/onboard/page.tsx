@@ -176,6 +176,13 @@ export default function OnboardDevicePage() {
       const deviceId = generateDeviceId();
       const token = generateToken();
 
+      // Phones and laptops are tracked MODULES — they live on the devices
+      // table with their own pages; the vehicles table is for wheeled assets.
+      const moduleConfig =
+        kind === "phone"
+          ? { reportIntervalSec: 300, distanceFilterM: 50, lowBatteryPct: 20 }
+          : { reportIntervalMin: 15 };
+
       const { data: device, error: deviceErr } = await supabase
         .from("devices")
         .insert({
@@ -185,6 +192,8 @@ export default function OnboardDevicePage() {
           device_model: kind === "phone" ? "traccar-client-phone" : "aerotrack-laptop-agent",
           name: softName.trim(),
           ingest_token: token,
+          tracker_kind: kind,
+          config: moduleConfig,
           status: "active",
           connection_status: "unknown",
         } as Database["public"]["Tables"]["devices"]["Insert"])
@@ -192,26 +201,9 @@ export default function OnboardDevicePage() {
         .single();
       if (deviceErr || !device) throw new Error(deviceErr?.message ?? "Failed to create device");
 
-      const { data: vehicle, error: vehicleErr } = await supabase
-        .from("vehicles")
-        .insert({
-          tenant_id: me.tenant_id,
-          device_id: device.id,
-          plate: "",
-          name: softName.trim(),
-          kind: kind === "phone" ? "phone" : "laptop",
-          make: kind === "phone" ? "Traccar" : "AeroTrack",
-          model: kind === "phone" ? "Client App" : "Laptop Agent",
-          color: "#1E40FF",
-          status: "active",
-        } as Database["public"]["Tables"]["vehicles"]["Insert"])
-        .select("id")
-        .single();
-      if (vehicleErr || !vehicle) throw new Error(vehicleErr?.message ?? "Failed to create asset");
-
       /* Double tracking: a concealed hardware module reports on the TCP
-         ingest as the asset's SECOND device — either source updates the
-         same marker. */
+         ingest alongside the laptop agent — either source updates the
+         laptop module's own tracker card. */
       let hwModule: CreatedTracker["module"];
       if (kind === "laptop" && addModule && moduleImei.trim()) {
         const { data: mod, error: modErr } = await supabase
@@ -221,6 +213,7 @@ export default function OnboardDevicePage() {
             imei: moduleImei.trim(),
             protocol: moduleProtocol,
             device_model: "laptop-module",
+            tracker_kind: "hardware",
             name: `${softName.trim()} (module)`,
             status: "active",
             connection_status: "unknown",
@@ -229,11 +222,11 @@ export default function OnboardDevicePage() {
           .single();
         if (modErr || !mod) throw new Error(modErr?.message ?? "Failed to register module");
 
-        const { error: bindErr } = await supabase
-          .from("vehicles")
-          .update({ secondary_device_id: mod.id })
-          .eq("id", vehicle.id);
-        if (bindErr) throw new Error(bindErr.message);
+        const { error: pairErr } = await supabase
+          .from("devices")
+          .update({ paired_device_id: mod.id })
+          .eq("id", device.id);
+        if (pairErr) throw new Error(pairErr.message);
 
         hwModule = { imei: moduleImei.trim(), protocolKey: moduleProtocol };
       }

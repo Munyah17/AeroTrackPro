@@ -20,6 +20,7 @@ import {
   History,
   Home,
   KeyRound,
+  Laptop,
   LineChart,
   LifeBuoy,
   Lock,
@@ -67,6 +68,8 @@ export const FLEET_NAV: NavSection[] = [
     items: [
       { label: "Dashboard", href: "/dashboard", icon: Home },
       { label: "Live Tracking", href: "/tracking", icon: Navigation },
+      { label: "Phone Trackers", href: "/phones", icon: Smartphone },
+      { label: "Laptop Trackers", href: "/laptops", icon: Laptop },
       { label: "Vehicles", href: "/vehicles", icon: Car },
       { label: "Trips", href: "/trips", icon: Route },
       { label: "Alerts", href: "/alerts", icon: Bell },
@@ -177,6 +180,8 @@ export const ADMIN_NAV: NavSection[] = [
 export const NAV_META: Record<string, { title: string; subtitle?: string }> = {
   "/dashboard": { title: "Dashboard", subtitle: "Here's what's happening with your fleet today" },
   "/tracking": { title: "Live Tracking" },
+  "/phones": { title: "Phone Tracking", subtitle: "Phones reporting through the Traccar Client app" },
+  "/laptops": { title: "Laptop Tracking", subtitle: "Laptops reporting through the AeroTrack agent" },
   "/vehicles": { title: "Vehicles", subtitle: "View and manage all vehicles in your fleet" },
   "/trips": { title: "Trip History", subtitle: "Routes, duration and distance for every trip" },
   "/alerts": { title: "Alerts", subtitle: "Monitor alerts and notifications in real time" },

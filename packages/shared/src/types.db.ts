@@ -113,6 +113,9 @@ export type Database = {
           last_fuel_used_l: number | null;
           fuel_profile: unknown;
           ingest_token: string | null;
+          tracker_kind: "hardware" | "phone" | "laptop";
+          config: unknown;
+          paired_device_id: string | null;
           firmware_version: string | null;
           notes: string | null;
           created_at: string;
@@ -120,12 +123,24 @@ export type Database = {
         };
         Insert: Omit<
           Database["public"]["Tables"]["devices"]["Row"],
-          "id" | "created_at" | "updated_at" | "ignition" | "engine_cut" | "engine_hours_min" | "fuel_profile"
+          | "id"
+          | "created_at"
+          | "updated_at"
+          | "ignition"
+          | "engine_cut"
+          | "engine_hours_min"
+          | "fuel_profile"
+          | "tracker_kind"
+          | "config"
+          | "paired_device_id"
         > & {
           ignition?: boolean | null;
           engine_cut?: boolean;
           engine_hours_min?: number;
           fuel_profile?: unknown;
+          tracker_kind?: "hardware" | "phone" | "laptop";
+          config?: unknown;
+          paired_device_id?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["devices"]["Insert"]>;
         Relationships: [];

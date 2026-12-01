@@ -35,8 +35,6 @@ interface Tracker {
   imei: string;
   protocol: string;
   kind: "phone" | "laptop";
-  vehicleId: string | null;
-  vehicleName: string;
   status: string;
   connectionStatus: string;
   lastSeenAt: string | null;
@@ -80,33 +78,24 @@ export default function TrackersPage() {
     }
     try {
       const { supabase } = await import("@/lib/supabase");
-      const [{ data: devices }, { data: vehicles }] = await Promise.all([
-        supabase
-          .from("devices")
-          .select("id, name, imei, protocol, status, connection_status, last_seen_at, ingest_token, created_at")
-          .in("protocol", ["osmand", "laptop-agent"])
-          .order("created_at", { ascending: false }),
-        supabase.from("vehicles").select("id, name, plate, kind, device_id").limit(500),
-      ]);
-      const byDevice = new Map((vehicles ?? []).map((v) => [v.device_id, v]));
+      const { data: devices } = await supabase
+        .from("devices")
+        .select("id, name, imei, protocol, status, connection_status, last_seen_at, ingest_token, created_at")
+        .in("protocol", ["osmand", "laptop-agent"])
+        .order("created_at", { ascending: false });
       setTrackers(
-        (devices ?? []).map((d) => {
-          const v = byDevice.get(d.id);
-          return {
-            deviceId: d.id,
-            name: d.name ?? "",
-            imei: d.imei ?? "",
-            protocol: d.protocol ?? "",
-            kind: trackerKind(d.protocol ?? ""),
-            vehicleId: v?.id ?? null,
-            vehicleName: v?.name || v?.plate || "",
-            status: d.status ?? "",
-            connectionStatus: d.connection_status ?? "unknown",
-            lastSeenAt: d.last_seen_at ?? null,
-            ingestToken: d.ingest_token ?? null,
-            createdAt: d.created_at ?? "",
-          };
-        }),
+        (devices ?? []).map((d) => ({
+          deviceId: d.id,
+          name: d.name ?? "",
+          imei: d.imei ?? "",
+          protocol: d.protocol ?? "",
+          kind: trackerKind(d.protocol ?? ""),
+          status: d.status ?? "",
+          connectionStatus: d.connection_status ?? "unknown",
+          lastSeenAt: d.last_seen_at ?? null,
+          ingestToken: d.ingest_token ?? null,
+          createdAt: d.created_at ?? "",
+        })),
       );
     } catch {
       toast.error("Could not load trackers");
@@ -130,8 +119,14 @@ export default function TrackersPage() {
     }
   };
 
-  const ingestUrl = (t: Tracker) =>
-    `${typeof window !== "undefined" ? window.location.origin : ""}/api/ingest/osmand?key=${t.ingestToken ?? ""}`;
+  // Traccar Client strips the query string from Server URL — phones get the
+  // token in the path; the laptop agent takes the full ?key= URL.
+  const ingestUrl = (t: Tracker) => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    return t.kind === "phone"
+      ? `${origin}/api/ingest/osmand/${t.ingestToken ?? ""}`
+      : `${origin}/api/ingest/osmand?key=${t.ingestToken ?? ""}`;
+  };
 
   const regenerateToken = async (t: Tracker) => {
     setBusy(true);
@@ -161,9 +156,6 @@ export default function TrackersPage() {
       const { data, error } = await supabase.from("devices").update({ name }).eq("id", renameTarget.deviceId).select("id");
       if (error) throw error;
       if (!data?.length) throw new Error("You don't have permission to rename this tracker");
-      if (renameTarget.vehicleId) {
-        await supabase.from("vehicles").update({ name }).eq("id", renameTarget.vehicleId);
-      }
       toast.success("Tracker renamed");
       setRenameTarget(null);
       refreshAllLiveData();
@@ -180,9 +172,6 @@ export default function TrackersPage() {
     setBusy(true);
     try {
       const { supabase } = await import("@/lib/supabase");
-      if (deleteTarget.vehicleId) {
-        await supabase.from("vehicles").delete().eq("id", deleteTarget.vehicleId);
-      }
       const { data, error } = await supabase.from("devices").delete().eq("id", deleteTarget.deviceId).select("id");
       if (error) throw error;
       if (!data?.length) throw new Error("You don't have permission to delete this tracker");
@@ -235,12 +224,12 @@ export default function TrackersPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[14.5px] font-semibold">{t.name || t.vehicleName || "Unnamed tracker"}</span>
+                      <span className="text-[14.5px] font-semibold">{t.name || "Unnamed tracker"}</span>
                       <Pill tone={online ? "success" : "muted"}>{online ? "Online" : "Offline"}</Pill>
                       <Pill tone="primary">{t.kind === "phone" ? "Phone" : "Laptop"}</Pill>
                     </div>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-muted-foreground">
-                      <span>{t.vehicleName && t.vehicleName !== t.name ? `${t.vehicleName} · ` : ""}{t.imei}</span>
+                      <span>{t.imei}</span>
                       <span>Last seen {t.lastSeenAt ? timeAgo(t.lastSeenAt) : "never"}</span>
                       {t.kind === "laptop" && (
                         <Link href="/docs" className="font-medium text-primary hover:underline">
@@ -255,7 +244,7 @@ export default function TrackersPage() {
                       size="sm"
                       className="h-8 gap-1.5 rounded-lg text-[12px]"
                       onClick={() => {
-                        setRenameValue(t.name || t.vehicleName);
+                        setRenameValue(t.name);
                         setRenameTarget(t);
                       }}
                     >

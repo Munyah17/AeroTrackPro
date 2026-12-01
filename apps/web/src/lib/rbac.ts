@@ -173,6 +173,8 @@ const FLEET_PREFIXES = [
   "/behavior",
   "/device-health",
   "/devices",
+  "/phones",
+  "/laptops",
   "/assets",
   "/commands",
 ];
