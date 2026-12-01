@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, Compass, Crosshair, Fuel, Gauge, MapPin, Minus, Navigation, Plus, Route, Search, Signal, Star, X, Zap } from "lucide-react";
 import type { Vehicle } from "@aerotrack/shared";
@@ -199,9 +200,21 @@ function VehicleSummary({
       )}
 
       <div className="mt-3 flex gap-2">
-        <Button render={<Link href={`/vehicles/${vehicle.id}`} />} size="sm" className="h-11 min-w-0 flex-1 gap-2 rounded-xl text-[13px] font-semibold shadow-card">
-          Details &amp; trips <ChevronRight className="size-4" />
-        </Button>
+        {vehicle.id.startsWith("device-") ? (
+          vehicle.kind === "phone" || vehicle.kind === "laptop" ? (
+            <Button
+              render={<Link href={vehicle.kind === "phone" ? "/phones" : "/laptops"} />}
+              size="sm"
+              className="h-11 min-w-0 flex-1 gap-2 rounded-xl text-[13px] font-semibold shadow-card"
+            >
+              {vehicle.kind === "phone" ? "Phone details" : "Laptop details"} <ChevronRight className="size-4" />
+            </Button>
+          ) : null
+        ) : (
+          <Button render={<Link href={`/vehicles/${vehicle.id}`} />} size="sm" className="h-11 min-w-0 flex-1 gap-2 rounded-xl text-[13px] font-semibold shadow-card">
+            Details &amp; trips <ChevronRight className="size-4" />
+          </Button>
+        )}
         <Button
           render={<a href={mapLinks.google(p.lat, p.lng)} target="_blank" rel="noreferrer" />}
           variant="outline"
@@ -216,7 +229,8 @@ function VehicleSummary({
 }
 
 export default function TrackingPage() {
-  const { vehicles, trails, sharedDeviceIds } = useFleet();
+  const searchParams = useSearchParams();
+  const { vehicles, trails, sharedDeviceIds } = useFleet({ includeStandaloneDevices: true });
   const { rows: geofences } = useGeofences();
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const [query, setQuery] = useState("");
@@ -225,6 +239,7 @@ export default function TrackingPage() {
   const [listCollapsed, setListCollapsed] = useState(false);
   const [detailCollapsed, setDetailCollapsed] = useState(false);
   const [sheetMinimized, setSheetMinimized] = useState(false);
+  const deepLinkHandledRef = useRef(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -238,21 +253,23 @@ export default function TrackingPage() {
   // reseller devices roster and any external "track this device" links.
   useEffect(() => {
     if (vehicles.length === 0) return;
-    const params = new URLSearchParams(window.location.search);
-    const wanted = params.get("vehicle") ?? params.get("imei");
+    const wanted = searchParams.get("vehicle") ?? searchParams.get("imei");
     if (!wanted) return;
     const match = vehicles.find((v) => v.id === wanted || v.imei === wanted);
     if (match) {
+      deepLinkHandledRef.current = true;
       setSelectedId(match.id);
       setSheetMinimized(false);
       setDetailCollapsed(false);
     }
-  }, [vehicles]);
+  }, [vehicles, searchParams]);
 
   // On a wide layout, keep a vehicle selected so the detail column is useful.
   // On a phone, leave the map clear until the person picks one.
+  // Skip auto-select when a deep link already chose a unit.
   useEffect(() => {
     if (!isDesktop || vehicles.length === 0) return;
+    if (deepLinkHandledRef.current) return;
     if (!selectedId || !vehicles.some((v) => v.id === selectedId)) {
       setSelectedId(vehicles[0]!.id);
     }
