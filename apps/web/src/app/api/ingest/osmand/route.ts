@@ -16,10 +16,10 @@ export const dynamic = "force-dynamic";
  * Auth (first match wins):
  *   1. Global forward secret (TRACCAR_FORWARD_SECRET) via ?key=/?token=,
  *      Authorization: Bearer, or x-forward-key — used by Traccar bridges.
- *   2. Per-device ingest token: ?key=<devices.ingest_token>. The token is
- *      shown once at onboarding and embedded in the phone's Server URL
- *      (Traccar Client preserves query params). The report's id/deviceid
- *      must match that device's imei.
+ *   2. Per-device ingest token: ?key=<devices.ingest_token> or path
+ *      /api/ingest/osmand/<token> (Traccar Client drops the query string
+ *      from its Server URL, so the path form is what phones use). The
+ *      report's id/deviceid must match that device's imei.
  *   3. Open mode when TRACCAR_FORWARD_SECRET is unset (local development).
  */
 
@@ -221,6 +221,16 @@ async function handle(req: NextRequest): Promise<NextResponse> {
         // fall through with query params only
       }
     }
+  }
+
+  // Traccar Client strips the query string from its Server URL setting, so a
+  // per-device token can also ride in the path: /api/ingest/osmand/<token>.
+  const seg = url.pathname.split("/").filter(Boolean);
+  if (
+    seg[0] === "api" && seg[1] === "ingest" && seg[2] === "osmand" &&
+    seg[3] && !params.has("key") && !params.has("token")
+  ) {
+    params.set("key", seg[3]);
   }
 
   const auth = await authorize(req, params);

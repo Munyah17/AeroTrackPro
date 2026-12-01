@@ -307,8 +307,13 @@ export default function OnboardDevicePage() {
     }
   };
 
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  // Traccar Client strips the query string from Server URL — phones get the
+  // token in the path; the laptop agent takes the full ?key= URL.
   const serverUrl = created
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/api/ingest/osmand?key=${created.token}`
+    ? created.kind === "phone"
+      ? `${origin}/api/ingest/osmand/${created.token}`
+      : `${origin}/api/ingest/osmand?key=${created.token}`
     : "";
 
   /* ---------------- Type picker ---------------- */
