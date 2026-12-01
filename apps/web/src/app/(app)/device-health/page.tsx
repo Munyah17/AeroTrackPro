@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Activity, BatteryWarning, RadioTower, WifiOff } from "lucide-react";
 import { useDeviceHealth } from "@/hooks/use-live-data";
 import { useFleet } from "@/hooks/use-fleet";
@@ -62,10 +63,12 @@ export default function DeviceHealthPage() {
                 return (
                   <TableRow key={d.vehicleId}>
                     <TableCell className="pl-5">
-                      <div className="text-[13px] font-semibold">{v?.plate}</div>
-                      <div className="text-[11.5px] text-muted-foreground">
-                        {model?.vendor} {model?.model} · {model?.protocol.toUpperCase()}
-                      </div>
+                      <Link href={`/tracking?vehicle=${d.vehicleId}`} className="block hover:text-primary">
+                        <div className="text-[13px] font-semibold">{v?.plate}</div>
+                        <div className="text-[11.5px] text-muted-foreground">
+                          {model?.vendor} {model?.model} · {model?.protocol.toUpperCase()}
+                        </div>
+                      </Link>
                     </TableCell>
                     <TableCell>
                       {(() => {

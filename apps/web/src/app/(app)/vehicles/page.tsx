@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Car, ChevronRight, Download, Filter, Plus, Search, Star } from "lucide-react";
+import { Car, ChevronRight, Download, Filter, MapPin, Plus, Search, Star } from "lucide-react";
 import { toast } from "sonner";
 import { useDrivers, useVehicleGroups } from "@/hooks/use-live-data";
 import { useFleet } from "@/hooks/use-fleet";
@@ -159,7 +159,17 @@ export default function VehiclesPage() {
                     </TableCell>
                     <TableCell className="text-[12.5px] text-muted-foreground">{timeAgo(v.position.updatedAt)}</TableCell>
                     <TableCell>
-                      <ChevronRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                      <div className="flex items-center justify-end gap-1">
+                        <Link
+                          href={`/tracking?vehicle=${v.id}`}
+                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                          aria-label={`Live track ${v.name || v.plate}`}
+                          title="Live tracking"
+                        >
+                          <MapPin className="size-4" />
+                        </Link>
+                        <ChevronRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                      </div>
                     </TableCell>
                   </TableRow>
                 );

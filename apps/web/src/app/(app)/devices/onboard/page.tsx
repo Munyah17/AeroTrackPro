@@ -55,6 +55,22 @@ const ALL_PROTOCOLS = Object.entries(PROTOCOL_INFO).map(([value, info]) => ({
   label: `${info.label} (port ${info.port})`,
 }));
 
+function deviceServerIp(): string {
+  return process.env.NEXT_PUBLIC_DEVICE_SERVER_IP || "gps.aerotrack.app";
+}
+
+/** SMS command that points a tracker at our ingest — protocol-specific.
+ *  Watch/365GPS units (GF-07, GF-09, kids watches) use pw,<pass>,ip,<ip>,<port>#
+ *  plus an upload-interval command; GT06-family boards use SERVER,...#. */
+function smsServerHint(protocol: string): string {
+  const ip = deviceServerIp();
+  const port = PROTOCOL_INFO[protocol]?.port ?? 5000;
+  if (protocol === "watch") {
+    return `pw,123456,ip,${ip},${port}#  — then set the interval: pw,123456,upload,300#`;
+  }
+  return `SERVER,0,${ip},${port},0#`;
+}
+
 /* Brands/models the business sees most — surfaced first in the picker. */
 const PRIORITY_VENDORS = ["SinoTrack", "Concox", "Kingwo", "Seeworld", "Teltonika"];
 const PRIORITY_MODEL_IDS = ["concox-gt02", "probe-fuel-probe", "gf07", "gf09"];
@@ -730,7 +746,7 @@ export default function OnboardDevicePage() {
               </p>
               <div className="mt-3 space-y-2 font-mono text-[12px] text-blue-800 dark:text-blue-200">
                 <div>
-                  <span className="font-semibold">Server IP:</span> {process.env.NEXT_PUBLIC_DEVICE_SERVER_IP || "gps.aerotrack.app"}
+                  <span className="font-semibold">Server IP:</span> {deviceServerIp()}
                 </div>
                 <div>
                   <span className="font-semibold">Port:</span> {PROTOCOL_INFO[protocolKey]?.port ?? "5000"}
@@ -746,7 +762,7 @@ export default function OnboardDevicePage() {
               <div className="rounded-lg border bg-muted/50 p-3 font-mono text-[11px]">
                 <div>For {PROTOCOL_INFO[protocolKey]?.label ?? protocolKey} devices:</div>
                 <div className="mt-2 text-muted-foreground">
-                  Send SMS to device: <span className="font-semibold text-foreground">SERVER,0,gps.aerotrack.app,{PROTOCOL_INFO[protocolKey]?.port ?? 5023},0#</span>
+                  Send SMS to device: <span className="font-semibold text-foreground">{smsServerHint(protocolKey)}</span>
                 </div>
               </div>
             </div>
@@ -789,7 +805,7 @@ export default function OnboardDevicePage() {
                   Configure your device to connect to AeroTrack Pro servers:
                 </p>
                 <div className="mt-3 space-y-2 font-mono text-[12px] text-blue-800 dark:text-blue-200">
-                  <div><span className="font-semibold">Server IP:</span> {process.env.NEXT_PUBLIC_DEVICE_SERVER_IP || "gps.aerotrack.app"}</div>
+                  <div><span className="font-semibold">Server IP:</span> {deviceServerIp()}</div>
                   <div><span className="font-semibold">Port:</span> {PROTOCOL_INFO[protocolKey]?.port ?? "5000"}</div>
                   <div><span className="font-semibold">Tracker ID:</span> {imei}</div>
                 </div>
@@ -1043,7 +1059,7 @@ function LaptopSetupGuide({ deviceId, serverUrl }: { deviceId: string; serverUrl
  */
 function ModuleSetupGuide({ module }: { module: { imei: string; protocolKey: string } }) {
   const proto = PROTOCOL_INFO[module.protocolKey] ?? { label: module.protocolKey, port: 5000 };
-  const serverIp = process.env.NEXT_PUBLIC_DEVICE_SERVER_IP || "gps.aerotrack.app";
+  const serverIp = deviceServerIp();
   const steps = [
     {
       title: "Choose the build",
@@ -1051,7 +1067,11 @@ function ModuleSetupGuide({ module }: { module: { imei: string; protocolKey: str
     },
     {
       title: "SIM & server",
-      body: `Fit a data SIM, then point the module at ${serverIp} port ${proto.port} (${proto.label}). Via SMS on GT06-style boards: SERVER,0,${serverIp},${proto.port},0# — check the module's manual for its exact command set.`,
+      body: `Fit a data SIM, then point the module at ${serverIp} port ${proto.port} (${proto.label}). ${
+        module.protocolKey === "watch"
+          ? `On GF-07/GF-09/365GPS boards send SMS: pw,123456,ip,${serverIp},${proto.port}# then pw,123456,upload,300#`
+          : `Via SMS on GT06-style boards: SERVER,0,${serverIp},${proto.port},0# — check the module's manual for its exact command set.`
+      }`,
     },
     {
       title: "Power it",
@@ -1059,7 +1079,7 @@ function ModuleSetupGuide({ module }: { module: { imei: string; protocolKey: str
     },
     {
       title: "Conceal & verify",
-      body: `Secure the board inside the chassis (tape/foam, away from hinges and speakers). The module reports as tracker ID ${module.imei} — its positions update the same asset as the agent on Live Tracking.`,
+      body: `Secure the board inside the chassis (tape/foam, away from hinges and speakers). The module reports as tracker ID ${module.imei} — it appears as the paired module on the laptop's card under Laptop Tracking.`,
     },
   ];
 
@@ -1083,7 +1103,8 @@ function ModuleSetupGuide({ module }: { module: { imei: string; protocolKey: str
       </ol>
       <div className="mt-5 rounded-xl border border-success/30 bg-success/5 p-3.5 text-[12px] leading-relaxed">
         <span className="font-semibold">Double tracking:</span> the agent and the module are independent — OS wiped,
-        module keeps reporting; module loses signal, agent keeps reporting. One asset, one marker, two sources.
+        module keeps reporting; module loses signal, agent keeps reporting. Both show on the laptop&apos;s card under{" "}
+        <Link href="/laptops" className="font-medium text-primary underline-offset-2 hover:underline">Laptop Tracking</Link>.
       </div>
     </Panel>
   );

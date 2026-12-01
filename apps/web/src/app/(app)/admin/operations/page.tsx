@@ -225,12 +225,19 @@ export default function AdminOperationsPage() {
             {recentFixes.map((p) => {
               const veh = p.vehicle_id ? vehicleById.get(p.vehicle_id) : undefined;
               const dev = devices.find((d) => d.id === p.device_id);
+              const trackHref = veh ? `/tracking?vehicle=${veh.id}` : dev ? `/tracking?imei=${dev.imei}` : null;
               return (
                 <div key={p.id} className="flex items-center gap-3 px-5 py-2.5">
                   <MapPin className="size-4 shrink-0 text-primary" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[12.5px] font-medium">
-                      {veh?.name || dev?.name || p.device_id.slice(0, 8)}
+                      {trackHref ? (
+                        <Link href={trackHref} className="hover:text-primary hover:underline">
+                          {veh?.name || dev?.name || p.device_id.slice(0, 8)}
+                        </Link>
+                      ) : (
+                        veh?.name || dev?.name || p.device_id.slice(0, 8)
+                      )}
                     </div>
                     <div className="truncate text-[11px] text-muted-foreground">
                       {tenantName.get(p.tenant_id) ?? "—"} · {coords(Number(p.lat), Number(p.lng))}
@@ -301,6 +308,14 @@ export default function AdminOperationsPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1.5">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 gap-1 rounded-lg px-2 text-[11px]"
+                            render={<Link href={veh ? `/tracking?vehicle=${veh.id}` : `/tracking?imei=${d.imei}`} />}
+                          >
+                            <MapPin className="size-3" /> Track
+                          </Button>
                           <Button
                             variant="outline"
                             size="sm"

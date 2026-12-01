@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Radio } from "lucide-react";
+import Link from "next/link";
+import { MapPin, Plus, Radio } from "lucide-react";
 import { toast } from "sonner";
 import { useTenants } from "@/hooks/use-platform-data";
 import { useTenantTable } from "@/hooks/use-live-data";
-import { useFleet } from "@/hooks/use-fleet";
 import { getDeviceModel } from "@aerotrack/protocols";
-import { vehicleLiveStatus, LIVE_STATUS } from "@/lib/live-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,9 +36,8 @@ const PROTOCOLS = [
 ];
 
 export default function AdminDevicesPage() {
-  const { vehicles } = useFleet();
   const { rows: tenants } = useTenants();
-  const { insert } = useTenantTable("devices", { tenantScoped: false, order: "created_at" });
+  const { rows: devices, insert } = useTenantTable("devices", { tenantScoped: false, order: "created_at" });
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ tenantId: "", imei: "", protocol: "h02", model: "", name: "" });
@@ -108,36 +106,53 @@ export default function AdminDevicesPage() {
                 <TableHead>Protocol</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Assigned To</TableHead>
+                <TableHead className="pr-5 text-right">Live</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {vehicles.slice(0, 16).map((v, i) => {
-                const m = getDeviceModel(v.deviceModelId);
-                const tenant = tenants.find((t) => t.id === v.tenantId) ?? tenants[i % Math.max(1, tenants.length)];
+              {devices.map((d) => {
+                const m = getDeviceModel(d.device_model);
+                const tenant = tenants.find((t) => t.id === d.tenant_id);
+                const online =
+                  d.connection_status === "online" ||
+                  (d.last_seen_at != null && Date.now() - new Date(d.last_seen_at).getTime() < 15 * 60_000);
                 return (
-                  <TableRow key={v.id}>
-                    <TableCell className="pl-5 font-mono text-[12px]">TKD-{String(10001 + i)}</TableCell>
-                    <TableCell className="font-mono text-[12px] text-muted-foreground">{v.imei}</TableCell>
+                  <TableRow key={d.id}>
+                    <TableCell className="pl-5">
+                      <div className="font-mono text-[12px]">{d.id.slice(0, 8).toUpperCase()}</div>
+                      <div className="max-w-[160px] truncate text-[11px] text-muted-foreground">{d.name}</div>
+                    </TableCell>
+                    <TableCell className="font-mono text-[12px] text-muted-foreground">{d.imei}</TableCell>
                     <TableCell>
                       <span className="flex items-center gap-2 text-[13px] font-medium">
-                        <Radio className="size-3.5 text-primary" /> {m?.vendor} {m?.model}
+                        <Radio className="size-3.5 text-primary" /> {m ? `${m.vendor} ${m.model}` : d.device_model}
                       </span>
                     </TableCell>
-                    <TableCell><Pill tone="primary">{m?.protocol.toUpperCase()}</Pill></TableCell>
+                    <TableCell><Pill tone="primary">{(d.protocol || "—").toUpperCase()}</Pill></TableCell>
                     <TableCell>
-                      {(() => {
-                        const ls = LIVE_STATUS[vehicleLiveStatus(v)];
-                        return (
-                          <Pill tone={vehicleLiveStatus(v) === "online" ? "success" : vehicleLiveStatus(v) === "sleeping" ? "warning" : "danger"}>
-                            {ls.label}
-                          </Pill>
-                        );
-                      })()}
+                      <Pill tone={online ? "success" : "muted"}>{online ? "Online" : "Offline"}</Pill>
                     </TableCell>
                     <TableCell className="text-[12.5px]">{tenant?.name ?? "—"}</TableCell>
+                    <TableCell className="pr-5 text-right">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 gap-1 rounded-lg px-2 text-[11px]"
+                        render={<Link href={`/tracking?imei=${d.imei}`} />}
+                      >
+                        <MapPin className="size-3" /> Track
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 );
               })}
+              {devices.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-10 text-center text-[12.5px] text-muted-foreground">
+                    No devices registered on the platform yet.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>

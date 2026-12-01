@@ -368,12 +368,16 @@ export interface DeviceLite {
   id: string;
   tenantId: string;
   status: string;
+  connectionStatus: string;
+  lastSeenAt: string | null;
 }
 
 const toDeviceLite = (r: Row<"devices">): DeviceLite => ({
   id: r.id,
   tenantId: r.tenant_id,
   status: r.status,
+  connectionStatus: r.connection_status ?? "unknown",
+  lastSeenAt: r.last_seen_at ?? null,
 });
 
 /** All devices visible under RLS (super admins see every tenant). */

@@ -80,17 +80,18 @@ export function BottomNav() {
           <BarLink item={left1} active={isNavActive(pathname, left1.href)} />
           <BarLink item={left2} active={isNavActive(pathname, left2.href)} />
 
-          {/* Centre slot — label stays in flow, the icon floats above the bar */}
+          {/* Centre slot — raised but contained: the button dips into the bar
+             instead of floating high above it (was overflowing on small screens). */}
           <div className="flex flex-1 flex-col items-center">
             <Link
               href={centre.href}
               aria-label={centre.label}
               className={cn(
-                "-mt-8 flex size-14 items-center justify-center rounded-full text-white shadow-float ring-4 ring-card transition-transform active:scale-95",
+                "-mt-4 flex size-11 items-center justify-center rounded-full text-white shadow-float ring-4 ring-card transition-transform active:scale-95",
                 centreActive ? "bg-primary" : "bg-primary/90",
               )}
             >
-              <centre.icon className="size-6" strokeWidth={2.2} />
+              <centre.icon className="size-5" strokeWidth={2.2} />
             </Link>
             <span
               className={cn(

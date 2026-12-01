@@ -247,7 +247,6 @@ export default function TrackingPage() {
       setSheetMinimized(false);
       setDetailCollapsed(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vehicles]);
 
   // On a wide layout, keep a vehicle selected so the detail column is useful.
@@ -303,9 +302,14 @@ export default function TrackingPage() {
 
   const filters = (
     <Tabs value={filter} onValueChange={(v) => setFilter(v as StatusFilter)}>
-      <TabsList className="grid h-8 w-full grid-cols-2 rounded-lg p-0.5 min-[420px]:grid-cols-4">
+      {/* Scrollable pill row on phones — a 2-col grid squeezed the labels. */}
+      <TabsList className="scrollbar-none flex h-9 w-full gap-1 overflow-x-auto rounded-lg p-1">
         {(["all", "online", "sleeping", "offline"] as const).map((f) => (
-          <TabsTrigger key={f} value={f} className="min-w-0 truncate rounded-md px-0.5 text-[10.5px] capitalize">
+          <TabsTrigger
+            key={f}
+            value={f}
+            className="h-full shrink-0 rounded-md px-3 text-[11px] font-semibold capitalize"
+          >
             {f}
           </TabsTrigger>
         ))}

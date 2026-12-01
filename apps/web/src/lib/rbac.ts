@@ -9,10 +9,10 @@ import {
   LayoutDashboard,
   LifeBuoy,
   MessageSquare,
-  Navigation,
   Palette,
   PanelsTopLeft,
   Radio,
+  Radar,
   Receipt,
   Route,
   Settings,
@@ -60,7 +60,7 @@ export const RESELLER_NAV: NavSection[] = [
       { label: "Overview", href: "/reseller", icon: LayoutDashboard },
       { label: "My Clients", href: "/reseller/clients", icon: Building2 },
       { label: "Devices", href: "/reseller/devices", icon: Radio },
-      { label: "Live Tracking", href: "/tracking", icon: Navigation },
+      { label: "Live Tracking", href: "/tracking", icon: Radar },
     ],
   },
   {
@@ -96,7 +96,7 @@ export const USER_NAV: NavSection[] = [
   {
     items: [
       { label: "Dashboard", href: "/dashboard", icon: Home },
-      { label: "Live Tracking", href: "/tracking", icon: Navigation },
+      { label: "Live Tracking", href: "/tracking", icon: Radar },
       { label: "My Vehicles", href: "/vehicles", icon: Car },
       { label: "Trip History", href: "/trips", icon: Route },
       { label: "Fleet Management", href: "/fleet", icon: Wrench },

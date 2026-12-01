@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useInvoices, usePartners, useQuotations, useSupportTickets, useTenants } from "@/hooks/use-platform-data";
+import { useDevices, useInvoices, usePartners, usePlatformUsers, useQuotations, useSupportTickets, useTenants } from "@/hooks/use-platform-data";
 import { PageContainer, PageHeader, Panel } from "@/components/shared/page";
 import { Pill } from "@/components/shared/status";
 import { StatCard } from "@/components/shared/stat-card";
@@ -38,8 +38,16 @@ export default function AdminOverviewPage() {
   const { rows: invoices } = useInvoices();
   const { rows: partners } = usePartners();
   const { rows: quotations } = useQuotations();
+  const { rows: devices } = useDevices();
+  const { rows: platformUsers } = usePlatformUsers();
   const mrr = tenants.reduce((n, t) => n + t.mrrUsd, 0);
-  const devices = tenants.reduce((n, t) => n + t.vehicleCount, 0);
+  /* Real counts — vehicleCount/userCount on Tenant are PLAN LIMITS, not usage. */
+  const devicesOnline = devices.filter(
+    (d) => d.connectionStatus === "online" ||
+      (d.lastSeenAt != null && Date.now() - new Date(d.lastSeenAt).getTime() < 15 * 60_000),
+  ).length;
+  const devicesByTenant = new Map<string, number>();
+  for (const d of devices) devicesByTenant.set(d.tenantId, (devicesByTenant.get(d.tenantId) ?? 0) + 1);
   const openTickets = tickets.filter((t) => t.status !== "closed").length;
   const overdue = invoices.filter((i) => i.status === "overdue").length;
   const applications = partners.filter((p) => p.status === "application");
@@ -52,9 +60,9 @@ export default function AdminOverviewPage() {
       <PageHeader title="Platform Overview" subtitle="Your white-label tracking business at a glance" />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard compact label="Monthly Recurring Revenue" value={mrr} suffix="USD" icon={CreditCard} />
-        <StatCard compact label="Client Organizations" value={tenants.length} icon={Building2} delay={0.05} />
-        <StatCard compact label="Devices Online" value={devices} icon={Radio} delay={0.1} />
+        <StatCard compact label="MRR" value={mrr} suffix="USD" icon={CreditCard} />
+        <StatCard compact label="Organizations" value={tenants.length} icon={Building2} delay={0.05} />
+        <StatCard compact label="Devices Online" value={devicesOnline} icon={Radio} delay={0.1} />
         <StatCard
           compact
           label="Open Tickets"
@@ -105,7 +113,7 @@ export default function AdminOverviewPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[13px] font-semibold">{t.name}</div>
-                  <div className="text-[11px] text-muted-foreground">{t.vehicleCount} vehicles · {usd(t.mrrUsd)}/mo</div>
+                  <div className="text-[11px] text-muted-foreground">{devicesByTenant.get(t.id) ?? 0} devices · {usd(t.mrrUsd)}/mo</div>
                 </div>
                 <Pill tone={t.status === "active" ? "success" : t.status === "trial" ? "info" : "danger"}>{t.status}</Pill>
               </div>
@@ -155,7 +163,7 @@ export default function AdminOverviewPage() {
           </div>
           <div className="border-t border-border/60 px-5 py-3 text-[12px] text-muted-foreground">
             <Users className="mr-1.5 inline size-3.5" />
-            {tenants.reduce((n, t) => n + t.userCount, 0)} users across all client portals
+            {platformUsers.length} users across all client portals
           </div>
         </Panel>
 
