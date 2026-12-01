@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CreditCard, Download, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { type Database, type Tenant } from "@aerotrack/shared";
-import { useInvoices, useTenants } from "@/hooks/use-platform-data";
+import { useDevices, useInvoices, useTenants } from "@/hooks/use-platform-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +19,7 @@ import {
 import { PageContainer, PageHeader, Panel } from "@/components/shared/page";
 import { Pill } from "@/components/shared/status";
 import { StatCard } from "@/components/shared/stat-card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { usd } from "@/lib/format";
 
 const PLANS = ["starter", "basic", "standard", "pro", "enterprise"] as const;
@@ -27,6 +28,9 @@ const STATUSES = ["trial", "active", "suspended", "cancelled"] as const;
 export default function BillingPage() {
   const { rows: tenants, update } = useTenants();
   const { rows: invoices } = useInvoices();
+  const { rows: devices } = useDevices();
+  const devicesByTenant = new Map<string, number>();
+  for (const d of devices) devicesByTenant.set(d.tenantId, (devicesByTenant.get(d.tenantId) ?? 0) + 1);
   const mrr = tenants.reduce((n, t) => n + t.mrrUsd, 0);
   const arr = mrr * 12;
   const overdueAmt = invoices.filter((i) => i.status === "overdue").reduce((n, i) => n + i.amountUsd, 0);
@@ -38,7 +42,7 @@ export default function BillingPage() {
   const exportCsv = () => {
     const lines = [
       "organization,plan,status,vehicles,mrr_usd",
-      ...tenants.map((t) => `${JSON.stringify(t.name)},${t.plan},${t.status},${t.vehicleCount},${t.mrrUsd}`),
+      ...tenants.map((t) => `${JSON.stringify(t.name)},${t.plan},${t.status},${devicesByTenant.get(t.id) ?? 0},${t.mrrUsd}`),
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
@@ -90,31 +94,62 @@ export default function BillingPage() {
         <StatCard label="Overdue" value={overdueAmt} suffix="USD" icon={CreditCard} iconClassName="bg-destructive/10 text-destructive" delay={0.15} />
       </div>
 
-      <Panel className="divide-y divide-border/50">
-        {tenants.map((t) => (
-          <div key={t.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
-            <div
-              className="flex size-10 items-center justify-center rounded-xl text-[12px] font-bold text-white"
-              style={{ background: t.primaryColor }}
-            >
-              {t.name.slice(0, 2).toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-[13.5px] font-semibold">{t.name}</div>
-              <div className="text-[11.5px] text-muted-foreground">
-                {t.plan} plan · {t.vehicleCount} vehicles · renews monthly
-              </div>
-            </div>
-            <span className="text-[15px] font-bold tabular-nums">{usd(t.mrrUsd)}<span className="text-[11px] font-medium text-muted-foreground">/mo</span></span>
-            <Pill tone={t.status === "active" ? "success" : t.status === "trial" ? "info" : "danger"}>{t.status}</Pill>
-            <Button size="sm" variant="outline" className="rounded-xl" onClick={() => openEdit(t)}>
-              Manage
-            </Button>
-          </div>
-        ))}
-        {tenants.length === 0 && (
-          <div className="px-5 py-10 text-center text-muted-foreground">No organizations yet.</div>
-        )}
+      <Panel>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-5">Organization</TableHead>
+                <TableHead>Plan</TableHead>
+                <TableHead className="text-right">Devices</TableHead>
+                <TableHead className="text-right">MRR</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="pr-5 text-right">Manage</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tenants.map((t) => (
+                <TableRow key={t.id}>
+                  <TableCell className="pl-5">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-[12px] font-bold text-white"
+                        style={{ background: t.primaryColor }}
+                      >
+                        {t.name.slice(0, 2).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-[13.5px] font-semibold">{t.name}</div>
+                        <div className="truncate text-[11.5px] text-muted-foreground">{t.contactEmail}</div>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell><Pill tone="primary">{t.plan} plan</Pill></TableCell>
+                  <TableCell className="text-right tabular-nums">{devicesByTenant.get(t.id) ?? 0}</TableCell>
+                  <TableCell className="text-right">
+                    <span className="text-[14px] font-bold tabular-nums">{usd(t.mrrUsd)}</span>
+                    <span className="text-[11px] font-medium text-muted-foreground">/mo</span>
+                  </TableCell>
+                  <TableCell>
+                    <Pill tone={t.status === "active" ? "success" : t.status === "trial" ? "info" : "danger"}>{t.status}</Pill>
+                  </TableCell>
+                  <TableCell className="pr-5 text-right">
+                    <Button size="sm" variant="outline" className="h-8 rounded-lg" onClick={() => openEdit(t)}>
+                      Manage
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {tenants.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                    No organizations yet.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </Panel>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
