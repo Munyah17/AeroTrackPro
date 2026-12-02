@@ -38,9 +38,19 @@ export interface ModuleDevice {
 const POLL_MS = 15_000;
 
 const SELECT =
-  "id, name, imei, protocol, device_model, tracker_kind, status, connection_status, battery_level, signal_strength, " +
+  "id, name, imei, protocol, device_model, status, connection_status, battery_level, signal_strength, " +
   "last_seen_at, last_position_at, last_lat, last_lng, last_speed_kmh, last_course, " +
   "ingest_token, config, paired_device_id, created_at";
+
+/* tracker_kind/config/paired_device_id live in migration 0037. If it isn't
+   applied yet, fall back to a narrower SELECT so the page still works. */
+const SELECT_WITH_MODULE_COLS = SELECT.replace(
+  "device_model,",
+  "device_model, tracker_kind,",
+).replace(
+  "ingest_token,",
+  "ingest_token, config, paired_device_id,",
+);
 
 function toModule(d: Record<string, unknown>): ModuleDevice {
   return {
@@ -82,11 +92,26 @@ export function useModuleTrackers(kind: ModuleKind) {
         kind === "phone"
           ? "tracker_kind.eq.phone,protocol.eq.osmand,device_model.eq.traccar-client-phone"
           : "tracker_kind.eq.laptop,protocol.eq.laptop-agent,device_model.eq.aerotrack-laptop-agent";
-      const { data, error: err } = await supabase
+      /* Try the full SELECT first (includes 0037 columns); fall back to the
+         narrower SELECT if the migration hasn't been applied yet. */
+      let data: unknown[] | null = null;
+      let err: { message?: string } | null = null;
+      const full = await supabase
         .from("devices")
-        .select(SELECT)
+        .select(SELECT_WITH_MODULE_COLS)
         .or(moduleFilter)
         .order("created_at", { ascending: false });
+      if (!full.error) {
+        data = full.data as unknown[] | null;
+      } else {
+        const fallback = await supabase
+          .from("devices")
+          .select(SELECT)
+          .or(kind === "phone" ? "protocol.eq.osmand,device_model.eq.traccar-client-phone" : "protocol.eq.laptop-agent,device_model.eq.aerotrack-laptop-agent")
+          .order("created_at", { ascending: false });
+        data = fallback.data as unknown[] | null;
+        err = fallback.error;
+      }
       if (err) throw err;
 
       const rows = (data ?? []) as unknown as Record<string, unknown>[];
@@ -105,7 +130,6 @@ export function useModuleTrackers(kind: ModuleKind) {
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
-      // Column missing → migration 0037 not applied yet.
       setError(
         /column|schema cache|does not exist/i.test(msg)
           ? "Module tracker columns are missing — run supabase/migrations/0037_module_trackers.sql in the Supabase SQL editor."
@@ -120,10 +144,35 @@ export function useModuleTrackers(kind: ModuleKind) {
     setLoading(true);
     void load();
     timer.current = setInterval(() => void load(), POLL_MS);
+
+    /* Realtime: devices UPDATE already carries last_lat/last_lng/last_seen_at,
+       so a single subscription keeps status + map pins fresh without polling. */
+    let channel: ReturnType<typeof import("@/lib/supabase").supabase.channel> | null = null;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { supabase } = await import("@/lib/supabase");
+        channel = supabase
+          .channel(`module-trackers-${kind}`)
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "devices" },
+            () => {
+              if (!cancelled) void load();
+            },
+          )
+          .subscribe();
+      } catch {
+        /* realtime unavailable — polling still works */
+      }
+    })();
+
     return () => {
+      cancelled = true;
       if (timer.current) clearInterval(timer.current);
+      if (channel) void import("@/lib/supabase").then(({ supabase }) => supabase.removeChannel(channel!));
     };
-  }, [load, tick]);
+  }, [load, tick, kind]);
 
   return { devices, paired, loading, error, reload: load };
 }

@@ -98,9 +98,11 @@ function toDomainDeviceAsVehicle(device: DeviceRow, position: PositionRow | unde
     commAgeMs > 15 * 60_000 ? "offline" : speed > 3 ? "moving" : speed > 0 ? "idle" : "stopped";
 
   const kind: AssetKind =
-    device.tracker_kind === "phone" ? "phone" :
-    device.tracker_kind === "laptop" ? "laptop" :
-    "equipment";
+    device.tracker_kind === "phone" || device.protocol === "osmand" || device.device_model === "traccar-client-phone"
+      ? "phone"
+    : device.tracker_kind === "laptop" || device.protocol === "laptop-agent" || device.device_model === "aerotrack-laptop-agent"
+      ? "laptop"
+    : "equipment";
 
   return {
     id: `device-${device.id}`,
@@ -265,7 +267,15 @@ export function useFleet(options?: { includeStandaloneDevices?: boolean }): {
           for (const d of deviceRows ?? []) {
             if (boundDeviceIds.has(d.id)) continue;
             if (d.device_model === "laptop-module") continue;
-            if (d.tracker_kind !== "phone" && d.tracker_kind !== "laptop" && d.tracker_kind !== "hardware") continue;
+            /* Match module trackers by tracker_kind (0037) OR by the legacy
+               protocol/device_model markers so devices created before the
+               migration still appear on Live Tracking. */
+            const isModule =
+              d.tracker_kind === "phone" || d.tracker_kind === "laptop" ||
+              d.protocol === "osmand" || d.protocol === "laptop-agent" ||
+              d.device_model === "traccar-client-phone" || d.device_model === "aerotrack-laptop-agent" ||
+              d.tracker_kind === "hardware";
+            if (!isModule) continue;
             standalone.set(d.id, d);
           }
           standaloneRef.current = standalone;
