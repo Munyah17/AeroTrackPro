@@ -17,6 +17,8 @@ export interface ModuleDevice {
   name: string;
   imei: string;
   protocol: string;
+  deviceModel: string;
+  trackerKind: string;
   status: string;
   connectionStatus: string;
   batteryLevel: number | null;
@@ -36,7 +38,7 @@ export interface ModuleDevice {
 const POLL_MS = 15_000;
 
 const SELECT =
-  "id, name, imei, protocol, status, connection_status, battery_level, signal_strength, " +
+  "id, name, imei, protocol, device_model, tracker_kind, status, connection_status, battery_level, signal_strength, " +
   "last_seen_at, last_position_at, last_lat, last_lng, last_speed_kmh, last_course, " +
   "ingest_token, config, paired_device_id, created_at";
 
@@ -46,6 +48,8 @@ function toModule(d: Record<string, unknown>): ModuleDevice {
     name: (d.name as string) ?? "",
     imei: (d.imei as string) ?? "",
     protocol: (d.protocol as string) ?? "",
+    deviceModel: (d.device_model as string) ?? "",
+    trackerKind: (d.tracker_kind as string) ?? "",
     status: (d.status as string) ?? "",
     connectionStatus: (d.connection_status as string) ?? "unknown",
     batteryLevel: (d.battery_level as number | null) ?? null,
@@ -74,11 +78,14 @@ export function useModuleTrackers(kind: ModuleKind) {
   const load = useCallback(async () => {
     try {
       const { supabase } = await import("@/lib/supabase");
-      const protocol = kind === "phone" ? "osmand" : "laptop-agent";
+      const moduleFilter =
+        kind === "phone"
+          ? "tracker_kind.eq.phone,protocol.eq.osmand,device_model.eq.traccar-client-phone"
+          : "tracker_kind.eq.laptop,protocol.eq.laptop-agent,device_model.eq.aerotrack-laptop-agent";
       const { data, error: err } = await supabase
         .from("devices")
         .select(SELECT)
-        .eq("protocol", protocol)
+        .or(moduleFilter)
         .order("created_at", { ascending: false });
       if (err) throw err;
 

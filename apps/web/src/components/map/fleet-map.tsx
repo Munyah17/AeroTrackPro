@@ -36,6 +36,11 @@ function stayElement(label: string): HTMLDivElement {
   return el;
 }
 
+function hasMapCoords(vehicle: Vehicle): boolean {
+  const { lat, lng } = vehicle.position;
+  return Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+}
+
 function markerElement(vehicle: Vehicle, selected: boolean): HTMLDivElement {
   const el = document.createElement("div");
   el.className = "cursor-pointer";
@@ -277,8 +282,13 @@ export function FleetMap({
 
     for (const v of vehicles) {
       seen.add(v.id);
-      const lngLat: [number, number] = [v.position.lng, v.position.lat];
       const old = existing.get(v.id);
+      if (!hasMapCoords(v)) {
+        old?.remove();
+        existing.delete(v.id);
+        continue;
+      }
+      const lngLat: [number, number] = [v.position.lng, v.position.lat];
       const selected = v.id === selectedId;
       const styleKey = `${v.status}|${selected}`;
 
@@ -310,9 +320,10 @@ export function FleetMap({
       }
     }
 
-    if (fit && vehicles.length > 1) {
+    const located = vehicles.filter(hasMapCoords);
+    if (fit && located.length > 1) {
       const bounds = new maplibregl.LngLatBounds();
-      vehicles.forEach((v) => bounds.extend([v.position.lng, v.position.lat]));
+      located.forEach((v) => bounds.extend([v.position.lng, v.position.lat]));
       map.fitBounds(bounds, { padding: 70, maxZoom: 13, duration: 600 });
     }
   }, [vehicles, selectedId, onSelect, fit]);
@@ -334,7 +345,7 @@ export function FleetMap({
     const map = mapRef.current;
     if (!map || !selectedId) return;
     const v = vehicles.find((x) => x.id === selectedId);
-    if (v) map.flyTo({ center: [v.position.lng, v.position.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 800 });
+    if (v && hasMapCoords(v)) map.flyTo({ center: [v.position.lng, v.position.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 800 });
   }, [selectedId, vehicles]);
 
   /* Replay: build marker + animation loop whenever the replay payload changes. */
@@ -481,7 +492,6 @@ export function FleetMap({
       stayMarkerRef.current?.remove();
       stayMarkerRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [replay?.coords, replay?.times]);
 
   return (

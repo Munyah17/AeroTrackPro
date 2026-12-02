@@ -27,6 +27,7 @@ import {
 import { PageContainer, PageHeader, Panel } from "@/components/shared/page";
 import { Pill } from "@/components/shared/status";
 import { timeAgo } from "@/lib/format";
+import { moduleStatusMeta } from "@/lib/live-status";
 import { refreshAllLiveData } from "@/hooks/use-live-data";
 
 interface Tracker {
@@ -34,10 +35,13 @@ interface Tracker {
   name: string;
   imei: string;
   protocol: string;
+  deviceModel: string;
+  trackerKind: string;
   kind: "phone" | "laptop";
   status: string;
   connectionStatus: string;
   lastSeenAt: string | null;
+  lastPositionAt: string | null;
   ingestToken: string | null;
   createdAt: string;
 }
@@ -52,14 +56,10 @@ function generateToken(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function trackerKind(protocol: string): "phone" | "laptop" {
-  return protocol === "osmand" ? "phone" : "laptop";
-}
-
-function isOnline(lastSeenAt: string | null, connectionStatus: string): boolean {
-  if (connectionStatus === "sleeping") return false;
-  if (!lastSeenAt) return false;
-  return Date.now() - new Date(lastSeenAt).getTime() < 15 * 60_000;
+function trackerKindOf(t: Pick<Tracker, "trackerKind" | "protocol" | "deviceModel">): "phone" | "laptop" {
+  if (t.trackerKind === "phone" || t.trackerKind === "laptop") return t.trackerKind;
+  if (t.protocol === "osmand" || t.deviceModel === "traccar-client-phone") return "phone";
+  return "laptop";
 }
 
 export default function TrackersPage() {
@@ -80,22 +80,32 @@ export default function TrackersPage() {
       const { supabase } = await import("@/lib/supabase");
       const { data: devices } = await supabase
         .from("devices")
-        .select("id, name, imei, protocol, status, connection_status, last_seen_at, ingest_token, created_at")
-        .in("protocol", ["osmand", "laptop-agent"])
+        .select("id, name, imei, protocol, device_model, tracker_kind, status, connection_status, last_seen_at, last_position_at, ingest_token, created_at")
+        .or("tracker_kind.in.(phone,laptop),protocol.in.(osmand,laptop-agent),device_model.in.(traccar-client-phone,aerotrack-laptop-agent)")
         .order("created_at", { ascending: false });
       setTrackers(
-        (devices ?? []).map((d) => ({
-          deviceId: d.id,
-          name: d.name ?? "",
-          imei: d.imei ?? "",
-          protocol: d.protocol ?? "",
-          kind: trackerKind(d.protocol ?? ""),
-          status: d.status ?? "",
-          connectionStatus: d.connection_status ?? "unknown",
-          lastSeenAt: d.last_seen_at ?? null,
-          ingestToken: d.ingest_token ?? null,
-          createdAt: d.created_at ?? "",
-        })),
+        (devices ?? []).map((d) => {
+          const kind = trackerKindOf({
+            trackerKind: d.tracker_kind ?? "",
+            protocol: d.protocol ?? "",
+            deviceModel: d.device_model ?? "",
+          });
+          return {
+            deviceId: d.id,
+            name: d.name ?? "",
+            imei: d.imei ?? "",
+            protocol: d.protocol ?? "",
+            deviceModel: d.device_model ?? "",
+            trackerKind: d.tracker_kind ?? "",
+            kind,
+            status: d.status ?? "",
+            connectionStatus: d.connection_status ?? "unknown",
+            lastSeenAt: d.last_seen_at ?? null,
+            lastPositionAt: d.last_position_at ?? null,
+            ingestToken: d.ingest_token ?? null,
+            createdAt: d.created_at ?? "",
+          };
+        }),
       );
     } catch {
       toast.error("Could not load trackers");
@@ -214,7 +224,7 @@ export default function TrackersPage() {
       ) : (
         <div className="flex flex-col gap-3">
           {trackers.map((t) => {
-            const online = isOnline(t.lastSeenAt, t.connectionStatus);
+            const status = moduleStatusMeta(t);
             const Icon = t.kind === "phone" ? Smartphone : Laptop;
             return (
               <Panel key={t.deviceId} className="p-4 sm:p-5">
@@ -225,7 +235,7 @@ export default function TrackersPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[14.5px] font-semibold">{t.name || "Unnamed tracker"}</span>
-                      <Pill tone={online ? "success" : "muted"}>{online ? "Online" : "Offline"}</Pill>
+                      <Pill tone={status.tone}>{status.label}</Pill>
                       <Pill tone="primary">{t.kind === "phone" ? "Phone" : "Laptop"}</Pill>
                     </div>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-muted-foreground">

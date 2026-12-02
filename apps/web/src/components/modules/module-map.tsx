@@ -5,6 +5,7 @@ import maplibregl, { Map as MlMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_CENTER } from "@aerotrack/shared";
 import { DEFAULT_PROVIDER, styleFor } from "@/lib/map-providers";
+import { moduleLiveStatus } from "@/lib/live-status";
 import type { ModuleDevice } from "@/hooks/use-module-trackers";
 
 /**
@@ -32,10 +33,16 @@ function pinElement(color: string, label: string, sub: string): HTMLDivElement {
 }
 
 function statusColor(d: ModuleDevice): string {
-  if (d.connectionStatus === "online") return ONLINE_HEX;
-  if (d.connectionStatus === "sleeping") return "#d97706";
-  if (d.lastPositionAt || d.lastSeenAt) return OFFLINE_HEX;
-  return UNKNOWN_HEX;
+  switch (moduleLiveStatus(d)) {
+    case "online":
+      return ONLINE_HEX;
+    case "sleeping":
+      return "#d97706";
+    case "offline":
+      return OFFLINE_HEX;
+    default:
+      return UNKNOWN_HEX;
+  }
 }
 
 function subLabel(d: ModuleDevice): string {

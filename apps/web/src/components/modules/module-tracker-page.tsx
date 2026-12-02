@@ -35,6 +35,7 @@ import {
 import { PageContainer, PageHeader, Panel } from "@/components/shared/page";
 import { Pill } from "@/components/shared/status";
 import { timeAgo } from "@/lib/format";
+import { moduleStatusMeta } from "@/lib/live-status";
 import { refreshAllLiveData } from "@/hooks/use-live-data";
 import { useModuleTrackers, type ModuleDevice, type ModuleKind } from "@/hooks/use-module-trackers";
 import { ModuleMap } from "@/components/modules/module-map";
@@ -49,13 +50,6 @@ const CONFIG_FIELDS: Record<ModuleKind, { key: string; label: string; hint: stri
     { key: "reportIntervalMin", label: "Agent interval", hint: "How often laptop-agent.py reports (minutes)", unit: "min" },
   ],
 };
-
-function isOnline(d: ModuleDevice): boolean {
-  if (d.connectionStatus === "sleeping") return false;
-  const ref = d.lastSeenAt ?? d.lastPositionAt;
-  if (!ref) return false;
-  return Date.now() - new Date(ref).getTime() < 15 * 60_000;
-}
 
 function generateToken(): string {
   const bytes = new Uint8Array(16);
@@ -82,13 +76,14 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
   const [deleteTarget, setDeleteTarget] = useState<ModuleDevice | null>(null);
 
   const stats = useMemo(() => {
-    const online = devices.filter(isOnline).length;
+    const statuses = devices.map(moduleStatusMeta);
+    const online = statuses.filter((s) => s.status === "online").length;
     const withFix = devices.filter((d) => d.lastLat != null);
     const batteries = devices.map((d) => d.batteryLevel).filter((b): b is number => b != null);
     return {
       total: devices.length,
       online,
-      offline: devices.length - online,
+      notOnline: devices.length - online,
       avgBattery: batteries.length ? Math.round(batteries.reduce((a, b) => a + b, 0) / batteries.length) : null,
       reporting: withFix.length,
     };
@@ -241,7 +236,7 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
             {[
               { label: "Total", value: stats.total, icon: Icon },
               { label: "Online", value: stats.online, icon: Wifi },
-              { label: "Offline", value: stats.offline, icon: WifiOff },
+              { label: "Not online", value: stats.notOnline, icon: WifiOff },
               { label: isPhone ? "Avg battery" : "Reporting", value: isPhone ? (stats.avgBattery != null ? `${stats.avgBattery}%` : "—") : stats.reporting, icon: isPhone ? BatteryCharging : MapPin },
             ].map((s) => (
               <Panel key={s.label} className="flex items-center gap-3 p-3.5">
@@ -264,7 +259,7 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
           {/* Device list */}
           <div className="flex flex-col gap-3">
             {devices.map((d) => {
-              const online = isOnline(d);
+              const status = moduleStatusMeta(d);
               const hasFix = d.lastLat != null && d.lastLng != null;
               const expanded = expandedId === d.id;
               const mod = d.pairedDeviceId ? paired.get(d.pairedDeviceId) : undefined;
@@ -298,7 +293,7 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
                         ) : (
                           <>
                             <span className="text-[14.5px] font-semibold">{d.name || "Unnamed tracker"}</span>
-                            <Pill tone={online ? "success" : "muted"}>{online ? "Online" : "Offline"}</Pill>
+                            <Pill tone={status.tone}>{status.label}</Pill>
                             <Pill tone="primary">{isPhone ? "Phone" : "Laptop"}</Pill>
                           </>
                         )}
@@ -324,7 +319,7 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
                           <Cpu className="size-3.5 shrink-0 text-muted-foreground" />
                           <span className="text-muted-foreground">Paired module:</span>
                           <span className="font-medium">{mod.name || mod.imei}</span>
-                          <Pill tone={isOnline(mod) ? "success" : "muted"}>{isOnline(mod) ? "Online" : "Offline"}</Pill>
+                          <Pill tone={moduleStatusMeta(mod).tone}>{moduleStatusMeta(mod).label}</Pill>
                           {mod.lastLat != null && (
                             <span className="text-muted-foreground">
                               {mod.lastLat.toFixed(4)}, {mod.lastLng?.toFixed(4)}

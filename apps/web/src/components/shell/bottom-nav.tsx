@@ -43,8 +43,8 @@ function BarLink({
 
 /**
  * Mobile bottom navigation — a floating drawer-style bar with five slots.
- * The centre slot is a raised primary button for the account's Dashboard;
- * "More" opens a bottom sheet with the full role-aware navigation.
+ * The centre slot is an icon-only link for the account's Dashboard; "More"
+ * opens a bottom sheet with the full role-aware navigation.
  */
 export function BottomNav() {
   const pathname = usePathname();
@@ -80,28 +80,19 @@ export function BottomNav() {
           <BarLink item={left1} active={isNavActive(pathname, left1.href)} />
           <BarLink item={left2} active={isNavActive(pathname, left2.href)} />
 
-          {/* Centre slot — raised but contained: the button dips into the bar
-             instead of floating high above it (was overflowing on small screens). */}
-          <div className="flex flex-1 flex-col items-center">
-            <Link
-              href={centre.href}
-              aria-label={centre.label}
-              className={cn(
-                "-mt-4 flex size-11 items-center justify-center rounded-full text-white shadow-float ring-4 ring-card transition-transform active:scale-95",
-                centreActive ? "bg-primary" : "bg-primary/90",
-              )}
-            >
-              <centre.icon className="size-5" strokeWidth={2.2} />
-            </Link>
-            <span
-              className={cn(
-                "mt-1 max-w-full truncate text-[10px] font-semibold",
-                centreActive ? "text-primary" : "text-muted-foreground",
-              )}
-            >
-              {centre.label}
-            </span>
-          </div>
+          {/* Centre slot — Dashboard icon only, aligned with the side icons
+             and kept inside the bar (no raised button, no label). */}
+          <Link
+            href={centre.href}
+            aria-label={centre.label}
+            aria-current={centreActive ? "page" : undefined}
+            className={cn(
+              "flex flex-1 flex-col items-center rounded-xl pt-1.5 transition-colors",
+              centreActive ? "text-primary" : "text-muted-foreground",
+            )}
+          >
+            <centre.icon className="size-5" strokeWidth={centreActive ? 2.4 : 2} />
+          </Link>
 
           <BarLink item={right1} active={isNavActive(pathname, right1.href)} badge={rightBadge} />
           <button
