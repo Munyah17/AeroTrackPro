@@ -190,7 +190,7 @@ async function resolveIpGeo(ip: string): Promise<IpGeo | null> {
 /* Handlers                                                            */
 /* ------------------------------------------------------------------ */
 
-export async function handle(req: NextRequest): Promise<NextResponse> {
+async function handle(req: NextRequest): Promise<NextResponse> {
   if (!isServiceRoleConfigured()) {
     return NextResponse.json({ error: "ingest not configured" }, { status: 503 });
   }

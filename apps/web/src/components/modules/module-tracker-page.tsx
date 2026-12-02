@@ -12,6 +12,7 @@ import {
   Download,
   Laptop,
   MapPin,
+  Navigation,
   Pencil,
   Plus,
   RefreshCw,
@@ -200,6 +201,9 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
         subtitle={subtitle}
         actions={
           <div className="flex flex-wrap gap-2">
+            <Button render={<Link href="/tracking" />} variant="outline" className="gap-2 rounded-xl">
+              <Navigation className="size-4" /> Live Tracking
+            </Button>
             <Button render={<Link href="/devices/trackers" />} variant="outline" className="gap-2 rounded-xl">
               Manage trackers
             </Button>
@@ -329,6 +333,14 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
                       )}
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
+                      <Button
+                        render={<Link href={`/tracking?imei=${d.imei}`} />}
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1.5 rounded-lg text-[12px]"
+                      >
+                        <Navigation className="size-3.5" /> Track
+                      </Button>
                       <Button
                         variant="outline"
                         size="sm"

@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   Laptop,
+  Navigation,
   Pencil,
   RefreshCw,
   Smartphone,
@@ -249,6 +250,14 @@ export default function TrackersPage() {
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-1.5">
+                    <Button
+                      render={<Link href={`/tracking?imei=${t.imei}`} />}
+                      variant="outline"
+                      size="sm"
+                      className="h-8 gap-1.5 rounded-lg text-[12px]"
+                    >
+                      <Navigation className="size-3.5" /> Track
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"

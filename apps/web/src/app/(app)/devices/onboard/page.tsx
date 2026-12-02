@@ -4,16 +4,18 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  BatteryCharging,
   Check,
   CheckCircle2,
   ChevronDown,
   Copy,
   Cpu,
   Download,
+  ExternalLink,
   Laptop,
   Play,
+  QrCode,
   Radio,
+  RefreshCw,
   Search,
   Smartphone,
 } from "lucide-react";
@@ -34,6 +36,7 @@ import {
 } from "@/components/ui/command";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageContainer, PageHeader, Panel } from "@/components/shared/page";
+import { QrCode as QrCodeDisplay } from "@/components/shared/qr-code";
 
 /** Wire protocol → listener port (Traccar conventions, matches apps/ingest). */
 const PROTOCOL_INFO: Record<string, { label: string; port: number }> = {
@@ -528,7 +531,7 @@ export default function OnboardDevicePage() {
             </Panel>
 
             {isPhone ? (
-              <PhoneSetupGuide deviceId={created.deviceId} />
+              <PhoneSetupGuide deviceId={created.deviceId} token={created.token} serverUrl={serverUrl} />
             ) : (
               <>
                 <LaptopSetupGuide deviceId={created.deviceId} serverUrl={serverUrl} />
@@ -905,62 +908,137 @@ function SetupRow({
   );
 }
 
-function PhoneSetupGuide({ deviceId }: { deviceId: string }) {
+function PhoneSetupGuide({
+  deviceId,
+  token,
+  serverUrl,
+}: {
+  deviceId: string;
+  token: string;
+  serverUrl: string;
+}) {
+  const [checking, setChecking] = useState(false);
+  const [connected, setConnected] = useState(false);
+
+  // Traccar Client deep-link QR: opens the app and pre-fills server + device id.
+  const qrValue = `org.traccar.client://config?url=${encodeURIComponent(serverUrl)}&id=${encodeURIComponent(deviceId)}&accuracy=high&distance=50&interval=300&heartbeat=900`;
+
+  const checkConnection = async () => {
+    setChecking(true);
+    try {
+      const { supabase } = await import("@/lib/supabase");
+      // Find the device by ingest token to check its status.
+      const { data } = await supabase
+        .from("devices")
+        .select("last_seen_at, connection_status, last_lat")
+        .eq("ingest_token", token)
+        .maybeSingle();
+      if (data?.last_seen_at || data?.last_lat != null) {
+        setConnected(true);
+        toast.success("Phone connected — positions are arriving");
+      } else {
+        toast.info("No position yet — make sure Traccar Client is running and has location permission");
+      }
+    } catch {
+      toast.error("Could not check connection");
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const steps = [
     {
       icon: Download,
       title: "Install Traccar Client",
-      body: "Get the free app from the Play Store (Android) or App Store (iOS). It is open source and works offline-first.",
+      body: "Get the free app from the Play Store (Android) or App Store (iOS).",
+      action: (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button
+            render={<a href="https://play.google.com/store/apps/details?id=org.traccar.client" target="_blank" rel="noreferrer" />}
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 rounded-lg text-[12px]"
+          >
+            <ExternalLink className="size-3.5" /> Google Play
+          </Button>
+          <Button
+            render={<a href="https://apps.apple.com/app/traccar-client/id1293007149" target="_blank" rel="noreferrer" />}
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 rounded-lg text-[12px]"
+          >
+            <ExternalLink className="size-3.5" /> App Store
+          </Button>
+        </div>
+      ),
+    },
+    {
+      icon: QrCode,
+      title: "Scan the QR code",
+      body: "Open Traccar Client → tap the scan icon → point at the QR code below. It fills in the server and device ID automatically.",
+      action: (
+        <div className="mt-3 flex items-center gap-4">
+          <QrCodeDisplay value={qrValue} size={120} className="rounded-xl border border-border/60" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <p className="text-[11.5px] text-muted-foreground">
+              Or enter manually: Server URL = <code className="rounded bg-muted px-1 py-0.5 font-mono text-[10.5px]">{serverUrl}</code>,
+              Device ID = <code className="rounded bg-muted px-1 py-0.5 font-mono text-[10.5px]">{deviceId}</code>
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 rounded-lg text-[12px]"
+              onClick={() => void navigator.clipboard.writeText(serverUrl).then(() => toast.success("Server URL copied"))}
+            >
+              <Copy className="size-3.5" /> Copy URL
+            </Button>
+          </div>
+        </div>
+      ),
     },
     {
       icon: Play,
-      title: "Enter server settings",
-      body: `Open the app → Settings (gear icon) → set Server URL to the URL above and Device identifier to ${deviceId}. Leave other fields as-is.`,
+      title: "Start tracking",
+      body: "Toggle the service ON in Traccar Client. Positions upload every few minutes.",
     },
     {
       icon: CheckCircle2,
-      title: "Start tracking",
-      body: "Toggle the service ON in the app. Positions upload every few minutes and appear on Live Tracking.",
-    },
-    {
-      icon: BatteryCharging,
-      title: "Keep it running (Android)",
-      body: "Disable battery optimization for Traccar Client (Settings → Apps → Traccar Client → Battery → Unrestricted) so Android doesn't pause it in the background.",
-    },
-  ];
-
-  const concealSteps = [
-    {
-      title: "Android — disguise it",
-      body: "Set the notification channel importance to Low (Settings → Apps → Traccar Client → Notifications → foreground service → Low) so no icon sits in the status bar. Rename the app via your launcher if supported, and keep the icon in the app drawer, not the home screen.",
-    },
-    {
-      title: "Android — hide the evidence",
-      body: "Turn off lock-screen notifications (Settings → Notifications → Lock screen → hide sensitive content). Note: Android 10+ no longer allows removing the launcher icon, and the persistent foreground notification is mandatory — it can only be minimized, not removed.",
-    },
-    {
-      title: "iOS — limited by Apple",
-      body: "iOS cannot hide an installed app: it always appears in Settings, the App Library and the location indicator. Maximum discretion is removing it from the Home Screen (long-press → Remove App → Remove from Home Screen) and setting Traccar Client to \"Always\" location so it reports in the background.",
+      title: "Confirm connection",
+      body: connected
+        ? "Phone is connected and reporting."
+        : "Tap below to check if the phone has reported yet.",
+      action: !connected ? (
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-2 h-8 gap-1.5 rounded-lg text-[12px]"
+          disabled={checking}
+          onClick={() => void checkConnection()}
+        >
+          <RefreshCw className={`size-3.5 ${checking ? "animate-spin" : ""}`} />
+          {checking ? "Checking…" : "Check connection"}
+        </Button>
+      ) : undefined,
     },
   ];
 
   return (
-    <>
     <Panel className="p-6">
       <h3 className="mb-4 flex items-center gap-2 text-[16px] font-semibold">
         <Smartphone className="size-5 text-primary" /> Set up the phone
       </h3>
-      <ol className="space-y-4">
+      <ol className="space-y-5">
         {steps.map((s, i) => (
           <li key={i} className="flex gap-3">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <s.icon className="size-4" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="text-[13.5px] font-semibold">
                 {i + 1}. {s.title}
               </div>
               <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">{s.body}</p>
+              {s.action}
             </div>
           </li>
         ))}
@@ -971,25 +1049,6 @@ function PhoneSetupGuide({ deviceId }: { deviceId: string }) {
         share it.
       </div>
     </Panel>
-      <Panel className="p-6">
-        <h3 className="mb-4 flex items-center gap-2 text-[16px] font-semibold">
-          <Smartphone className="size-5 text-primary" /> Make it discreet
-        </h3>
-        <ol className="space-y-4">
-          {concealSteps.map((s, i) => (
-            <li key={i} className="flex gap-3">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                <span className="text-[13px] font-bold">{i + 1}</span>
-              </div>
-              <div>
-                <div className="text-[13.5px] font-semibold">{s.title}</div>
-                <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">{s.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Panel>
-    </>
   );
 }
 
