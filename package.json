@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "AeroTrack Pro — enterprise white-label GPS tracking, fleet management and telematics SaaS platform",
+  "packageManager": "pnpm@9.15.4",
   "scripts": {
     "dev": "pnpm --filter @aerotrack/web dev",
     "build": "pnpm --filter @aerotrack/web build",
