@@ -79,32 +79,63 @@ export default function TrackersPage() {
     }
     try {
       const { supabase } = await import("@/lib/supabase");
-      const { data: devices } = await supabase
+      /* Try full SELECT first (with 0037 columns); fall back to base columns
+         if migration hasn't been applied yet. */
+      const SELECT_FULL =
+        "id, name, imei, protocol, device_model, tracker_kind, status, connection_status, last_seen_at, last_position_at, ingest_token, created_at";
+      const SELECT_BASE =
+        "id, name, imei, protocol, device_model, status, connection_status, last_seen_at, last_position_at, ingest_token, created_at";
+      
+      const moduleFilter =
+        "tracker_kind.in.(phone,laptop),protocol.in.(osmand,laptop-agent),device_model.in.(traccar-client-phone,aerotrack-laptop-agent)";
+      const baseFilter =
+        "protocol.in.(osmand,laptop-agent),device_model.in.(traccar-client-phone,aerotrack-laptop-agent)";
+
+      let data: unknown[] | null = null;
+      let error: { message?: string } | null = null;
+
+      const full = await supabase
         .from("devices")
-        .select("id, name, imei, protocol, device_model, tracker_kind, status, connection_status, last_seen_at, last_position_at, ingest_token, created_at")
-        .or("tracker_kind.in.(phone,laptop),protocol.in.(osmand,laptop-agent),device_model.in.(traccar-client-phone,aerotrack-laptop-agent)")
+        .select(SELECT_FULL)
+        .or(moduleFilter)
         .order("created_at", { ascending: false });
+
+      if (!full.error) {
+        data = full.data as unknown[] | null;
+      } else {
+        const fallback = await supabase
+          .from("devices")
+          .select(SELECT_BASE)
+          .or(baseFilter)
+          .order("created_at", { ascending: false });
+        data = fallback.data as unknown[] | null;
+        error = fallback.error;
+      }
+
+      if (error) throw error;
+
+      const rows = (data ?? []) as Record<string, unknown>[];
       setTrackers(
-        (devices ?? []).map((d) => {
+        rows.map((d) => {
           const kind = trackerKindOf({
-            trackerKind: d.tracker_kind ?? "",
-            protocol: d.protocol ?? "",
-            deviceModel: d.device_model ?? "",
+            trackerKind: (d.tracker_kind as string) ?? "",
+            protocol: (d.protocol as string) ?? "",
+            deviceModel: (d.device_model as string) ?? "",
           });
           return {
-            deviceId: d.id,
-            name: d.name ?? "",
-            imei: d.imei ?? "",
-            protocol: d.protocol ?? "",
-            deviceModel: d.device_model ?? "",
-            trackerKind: d.tracker_kind ?? "",
+            deviceId: d.id as string,
+            name: (d.name as string) ?? "",
+            imei: (d.imei as string) ?? "",
+            protocol: (d.protocol as string) ?? "",
+            deviceModel: (d.device_model as string) ?? "",
+            trackerKind: (d.tracker_kind as string) ?? "",
             kind,
-            status: d.status ?? "",
-            connectionStatus: d.connection_status ?? "unknown",
-            lastSeenAt: d.last_seen_at ?? null,
-            lastPositionAt: d.last_position_at ?? null,
-            ingestToken: d.ingest_token ?? null,
-            createdAt: d.created_at ?? "",
+            status: (d.status as string) ?? "",
+            connectionStatus: (d.connection_status as string) ?? "unknown",
+            lastSeenAt: (d.last_seen_at as string | null) ?? null,
+            lastPositionAt: (d.last_position_at as string | null) ?? null,
+            ingestToken: (d.ingest_token as string | null) ?? null,
+            createdAt: (d.created_at as string) ?? "",
           };
         }),
       );
