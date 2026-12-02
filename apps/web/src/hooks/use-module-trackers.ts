@@ -37,20 +37,16 @@ export interface ModuleDevice {
 
 const POLL_MS = 15_000;
 
-const SELECT =
+/* Base columns that exist before migration 0037. */
+const SELECT_BASE =
   "id, name, imei, protocol, device_model, status, connection_status, battery_level, signal_strength, " +
   "last_seen_at, last_position_at, last_lat, last_lng, last_speed_kmh, last_course, " +
-  "ingest_token, config, paired_device_id, created_at";
+  "ingest_token, created_at";
 
-/* tracker_kind/config/paired_device_id live in migration 0037. If it isn't
-   applied yet, fall back to a narrower SELECT so the page still works. */
-const SELECT_WITH_MODULE_COLS = SELECT.replace(
-  "device_model,",
-  "device_model, tracker_kind,",
-).replace(
-  "ingest_token,",
-  "ingest_token, config, paired_device_id,",
-);
+/* Full SELECT including 0037 module columns. */
+const SELECT_FULL =
+  SELECT_BASE.replace("device_model,", "device_model, tracker_kind,")
+    .replace("ingest_token,", "ingest_token, config, paired_device_id,");
 
 function toModule(d: Record<string, unknown>): ModuleDevice {
   return {
@@ -98,7 +94,7 @@ export function useModuleTrackers(kind: ModuleKind) {
       let err: { message?: string } | null = null;
       const full = await supabase
         .from("devices")
-        .select(SELECT_WITH_MODULE_COLS)
+        .select(SELECT_FULL)
         .or(moduleFilter)
         .order("created_at", { ascending: false });
       if (!full.error) {
@@ -106,7 +102,7 @@ export function useModuleTrackers(kind: ModuleKind) {
       } else {
         const fallback = await supabase
           .from("devices")
-          .select(SELECT)
+          .select(SELECT_BASE)
           .or(kind === "phone" ? "protocol.eq.osmand,device_model.eq.traccar-client-phone" : "protocol.eq.laptop-agent,device_model.eq.aerotrack-laptop-agent")
           .order("created_at", { ascending: false });
         data = fallback.data as unknown[] | null;
@@ -122,7 +118,7 @@ export function useModuleTrackers(kind: ModuleKind) {
       // Fetch paired hardware modules (laptop double-tracking).
       const pairIds = list.map((d) => d.pairedDeviceId).filter((x): x is string => Boolean(x));
       if (pairIds.length) {
-        const { data: mods } = await supabase.from("devices").select(SELECT).in("id", pairIds);
+        const { data: mods } = await supabase.from("devices").select(SELECT_BASE).in("id", pairIds);
         const modRows = (mods ?? []) as unknown as Record<string, unknown>[];
         setPaired(new Map(modRows.map((m) => [m.id as string, toModule(m)])));
       } else {
