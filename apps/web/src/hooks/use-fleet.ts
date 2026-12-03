@@ -60,6 +60,8 @@ function toDomainVehicle(
     engineHours: (device?.engine_hours_min ?? 0) / 60,
     fuelCapacityL: Number(row.fuel_capacity_liters ?? 0) || undefined,
     fuelLevelPct: device?.last_fuel_level != null ? Number(device.last_fuel_level) : undefined,
+    batteryVoltage: device?.battery_voltage != null ? Number(device.battery_voltage) : undefined,
+    externalVoltage: device?.external_voltage != null ? Number(device.external_voltage) : undefined,
     gsmSignal: device?.signal_strength ?? 80,
     satellites: 10,
     /* ACC state from the device status word; fall back to motion when the
@@ -133,6 +135,8 @@ function toDomainDeviceAsVehicle(device: DeviceRow, position: PositionRow | unde
     odometerKm: 0,
     engineHours: (device.engine_hours_min ?? 0) / 60,
     fuelLevelPct: device.last_fuel_level != null ? Number(device.last_fuel_level) : undefined,
+    batteryVoltage: device.battery_voltage != null ? Number(device.battery_voltage) : undefined,
+    externalVoltage: device.external_voltage != null ? Number(device.external_voltage) : undefined,
     gsmSignal: device.signal_strength ?? 80,
     satellites: 10,
     ignition: device.ignition ?? speed > 0,

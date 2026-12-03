@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
-import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, Compass, Crosshair, Fuel, Gauge, MapPin, Minus, Navigation, Plus, Route, Search, Signal, Star, X, Zap } from "lucide-react";
+import { Battery, ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, Compass, Crosshair, Fuel, Gauge, MapPin, Minus, Navigation, Plus, Route, Search, Signal, Star, X, Zap } from "lucide-react";
 import type { Vehicle } from "@aerotrack/shared";
 import { useGeofences } from "@/hooks/use-live-data";
 import { useFleet } from "@/hooks/use-fleet";
@@ -105,6 +105,11 @@ function VehicleSummary({
   ];
   if (vehicle.fuelLevelPct != null) {
     stats.push({ icon: Fuel, label: "Fuel", value: `${Math.round(vehicle.fuelLevelPct)}%` });
+  }
+  if (vehicle.batteryVoltage != null) {
+    stats.push({ icon: Battery, label: "Battery", value: `${vehicle.batteryVoltage.toFixed(1)}V` });
+  } else if (vehicle.externalVoltage != null) {
+    stats.push({ icon: Battery, label: "Ext. Pwr", value: `${vehicle.externalVoltage.toFixed(1)}V` });
   }
   /* Secondary telemetry — dispatcher context, not quick status. Kept behind
      the Advanced toggle so the island stays small on phones. */
@@ -467,7 +472,9 @@ export default function TrackingPage() {
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.45 }}
               onDragEnd={(_, info) => {
-                if (info.offset.y > 80 || info.velocity.y > 500) setSelectedId(undefined);
+                if (info.offset.y > 80 || info.velocity.y > 500) {
+                  setSheetMinimized(true);
+                }
               }}
               className="absolute inset-x-2 bottom-2 z-20 flex max-h-[62%] flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-float backdrop-blur-xl lg:hidden"
             >

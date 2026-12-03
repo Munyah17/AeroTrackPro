@@ -192,6 +192,12 @@ async function savePositions(protocol: ProtocolKey, socket: net.Socket, session:
         ...(position.attributes.batteryLevel != null
           ? { battery_level: Math.round(position.attributes.batteryLevel) }
           : {}),
+        ...(position.attributes.batteryVoltage != null
+          ? { battery_voltage: position.attributes.batteryVoltage }
+          : {}),
+        ...(position.attributes.externalVoltage != null
+          ? { external_voltage: position.attributes.externalVoltage }
+          : {}),
         ...(position.attributes.gsmSignal != null
           ? { signal_strength: Math.round(position.attributes.gsmSignal) }
           : {}),
