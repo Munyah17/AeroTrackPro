@@ -332,14 +332,14 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
                         </div>
                       )}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
                       <Button
                         render={<Link href={`/tracking?imei=${d.imei}`} />}
                         variant="outline"
                         size="sm"
                         className="h-8 gap-1.5 rounded-lg text-[12px]"
                       >
-                        <Navigation className="size-3.5" /> Track
+                        <Navigation className="size-3.5" /> <span className="hidden sm:inline">Track</span>
                       </Button>
                       <Button
                         variant="outline"
@@ -350,7 +350,7 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
                           setRenameId(d.id);
                         }}
                       >
-                        <Pencil className="size-3.5" /> Rename
+                        <Pencil className="size-3.5" /> <span className="hidden sm:inline">Rename</span>
                       </Button>
                       <Button
                         variant="outline"
@@ -358,8 +358,8 @@ export function ModuleTrackerPage({ kind }: { kind: ModuleKind }) {
                         className="h-8 gap-1.5 rounded-lg text-[12px]"
                         onClick={() => openConfig(d)}
                       >
-                        <Settings2 className="size-3.5" /> {expanded ? "Close" : "Settings"}
-                        <ChevronDown className={`size-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} />
+                        <Settings2 className="size-3.5" /> <span className="hidden sm:inline">{expanded ? "Close" : "Settings"}</span>
+                        <ChevronDown className={`size-3.5 transition-transform ${expanded ? "rotate-180" : "hidden sm:block"}`} />
                       </Button>
                       <Button
                         variant="outline"
