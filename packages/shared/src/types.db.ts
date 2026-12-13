@@ -112,6 +112,9 @@ export type Database = {
           last_fuel_at: string | null;
           last_fuel_used_l: number | null;
           fuel_profile: unknown;
+          battery_voltage: number | null;
+          external_voltage: number | null;
+          voltage_updated_at: string | null;
           ingest_token: string | null;
           tracker_kind: "hardware" | "phone" | "laptop";
           config: unknown;
@@ -130,6 +133,9 @@ export type Database = {
           | "engine_cut"
           | "engine_hours_min"
           | "fuel_profile"
+          | "battery_voltage"
+          | "external_voltage"
+          | "voltage_updated_at"
           | "tracker_kind"
           | "config"
           | "paired_device_id"
@@ -138,6 +144,9 @@ export type Database = {
           engine_cut?: boolean;
           engine_hours_min?: number;
           fuel_profile?: unknown;
+          battery_voltage?: number | null;
+          external_voltage?: number | null;
+          voltage_updated_at?: string | null;
           tracker_kind?: "hardware" | "phone" | "laptop";
           config?: unknown;
           paired_device_id?: string | null;
