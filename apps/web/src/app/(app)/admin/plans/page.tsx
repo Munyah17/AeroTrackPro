@@ -196,7 +196,7 @@ export default function PlansPage() {
                   step="0.01"
                   value={form.price}
                   onChange={(e) => setForm({ ...form, price: e.target.value })}
-                  placeholder="3.50"
+                  placeholder="3"
                 />
               </div>
               <div className="grid gap-1.5">

@@ -31,7 +31,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 export const metadata: Metadata = {
   title: "Supported Devices — Every Tracker That Works on AeroTrack",
   description:
-    "All GPS tracker models supported on AeroTrack across 10 wire protocols — SinoTrack, Teltonika, Jimi/Concox, Coban, Queclink, Meitrack, WanWay and more. Bring your own hardware at $3.50 per device per month.",
+    "All GPS tracker models supported on AeroTrack across 10 wire protocols — SinoTrack, Teltonika, Jimi/Concox, Coban, Queclink, Meitrack, WanWay and more. Bring your own hardware at $3 per device per month.",
 };
 
 /** Traccar listener ports — where each wire protocol's devices report. */
@@ -172,7 +172,7 @@ export default function SupportedDevicesPage() {
               `${totalModels} verified models`,
               `${vendors} vendors`,
               "10 wire protocols",
-              "$3.50 / device / month",
+              "$3 / device / month",
             ].map((s) => (
               <span
                 key={s}
@@ -245,7 +245,7 @@ export default function SupportedDevicesPage() {
               Installers &amp; resellers
             </p>
             <h3 className="mt-1.5 text-lg font-bold tracking-tight">
-              Everything on this page runs at $3.50 / device / month
+              Everything on this page runs at $3 / device / month
             </h3>
             <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
               Fit whatever hardware suits your customers — every model above

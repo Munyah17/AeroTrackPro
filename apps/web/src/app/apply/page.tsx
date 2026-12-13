@@ -15,7 +15,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 export const metadata: Metadata = {
   title: "Apply for Tracking — Get Fitted This Week",
   description:
-    "Apply for GPS tracking, fuel monitoring, engine cut-off, speed governor and dashcam installs — hardware, professional installation and platform activation included. Pay with EcoCash, OneMoney, InnBucks, card (Visa/Mastercard) or bank transfer. Installers: onboard your own devices at $3.50/month.",
+    "Apply for GPS tracking, fuel monitoring, engine cut-off, speed governor and dashcam installs — hardware, professional installation and platform activation included. Pay with EcoCash, OneMoney, InnBucks, card (Visa/Mastercard) or bank transfer. Installers: onboard your own devices at $3/month.",
 };
 
 const packagePrices = [
@@ -36,7 +36,7 @@ const faqs = [
   },
   {
     q: "I already fit trackers for customers — can I use your platform?",
-    a: "Yes. Installers and resellers onboard their own hardware at $3.50 per device per month and get the full map, alarms and reporting platform to run under their own service.",
+    a: "Yes. Installers and resellers onboard their own hardware at $3 per device per month and get the full map, alarms and reporting platform to run under their own service.",
   },
   {
     q: "What happens if my mobile payment doesn't go through?",

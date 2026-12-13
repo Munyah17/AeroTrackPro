@@ -196,7 +196,7 @@ export default function LandingPage() {
             </div>
             <div className="shrink-0 text-center sm:text-right">
               <div className="flex items-baseline justify-center gap-1 sm:justify-end">
-                <span className="text-4xl font-extrabold tracking-tight">$3.50</span>
+                <span className="text-4xl font-extrabold tracking-tight">$3</span>
                 <span className="text-xs text-muted-foreground">/ device / month</span>
               </div>
               <Link

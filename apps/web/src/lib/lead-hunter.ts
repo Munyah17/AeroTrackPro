@@ -19,7 +19,7 @@ AeroTrack Pro (aerotrack.app) sells, in Zimbabwe (primary market):
 - GPS tracking fix & supply: $70/vehicle fitted
 - Fuel monitoring: $350 | Remote engine cut-off: $100 | Speed governor: $180
 - Platform access billed per active device per month
-- Installer/reseller program: $3.50/device/month for partners
+- Installer/reseller program: $3/device/month for partners
 
 Ideal customer profile (highest intent first):
 1. Logistics, haulage and cross-border trucking companies with fleets
