@@ -209,6 +209,19 @@ export const DEVICE_MODELS: DeviceModel[] = [
     capabilities: { gps: true, lbs: true, network: ["2G", "4G"] },
   },
   {
+    id: "generic-g06l",
+    vendor: "Generic",
+    model: "G06L",
+    protocol: "gt06",
+    category: "vehicle",
+    // Unbranded 4G LTE wired unit sold as "G06L" (label: 9-36VDC).
+    // 4-wire harness: red VCC, black GND, yellow ACC, white relay cut.
+    // Standard GT06 framing — no vendor dialect.
+    description: "Unbranded 9-36V wired tracker on the GT06-family protocol — ACC ignition detect, relay engine cut, SOS/vibration alerts.",
+    smsPasswordDefault: "123456",
+    capabilities: { gps: true, lbs: true, engineCut: true, sos: true, network: ["2G", "4G"] },
+  },
+  {
     id: "eelink-tk116",
     vendor: "Eelink",
     model: "TK116",
