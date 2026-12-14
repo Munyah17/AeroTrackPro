@@ -10,6 +10,11 @@ const PUBLIC_PATHS = [
   "/select-tenant",
   "/redeem", // public fuel-coupon redemption (station-facing)
   "/site", // reseller white-label landing page
+  "/apply", // lead-capture form — applicants have no account yet
+  "/supported-devices", // marketing catalog (hero CTA target)
+  "/supported-vehicles", // marketing catalog (hero CTA target)
+  "/download", // tracker app download page
+  "/docs", // public tracker setup guides
 ];
 
 /**
