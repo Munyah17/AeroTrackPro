@@ -32,14 +32,14 @@ export function HeroSlider() {
 
   if (count === 0) {
     // Skeleton while slides load — keeps layout stable.
-    return <section className="h-[420px] w-full bg-slate-900 sm:h-[520px]" />;
+    return <section className="h-[460px] w-full bg-slate-900 sm:h-[520px]" />;
   }
 
   const slide = slides[index];
 
   return (
     <section
-      className="relative h-[420px] w-full overflow-hidden bg-slate-900 sm:h-[520px]"
+      className="relative h-[460px] w-full overflow-hidden bg-slate-900 sm:h-[520px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
@@ -59,14 +59,14 @@ export function HeroSlider() {
       ))}
 
       {/* reduced-opacity overlay + bottom gradient for legibility */}
-      <div aria-hidden className="absolute inset-0 bg-black/45" />
+      <div aria-hidden className="absolute inset-0 bg-black/55" />
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/25"
+        className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/35"
       />
 
-      {/* slide content */}
-      <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-5 pb-14 sm:px-6 sm:pb-16">
+      {/* slide content — pb also reserves room for the controls on mobile */}
+      <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-5 pb-24 sm:px-6 sm:pb-16">
         <div key={slide.id} className="max-w-2xl">
           <h1 className="text-balance text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl">
             {slide.title}
@@ -95,8 +95,8 @@ export function HeroSlider() {
           <QuickApply />
         </div>
 
-        {/* controls: dots + arrows — top-left keeps clear of the QuickApply card */}
-        <div className="absolute left-5 top-5 flex items-center gap-2 sm:left-6 sm:top-6">
+        {/* controls: dots + arrows — bottom-left on mobile (below the CTAs), top-left on desktop */}
+        <div className="absolute bottom-6 left-5 flex items-center gap-2 sm:bottom-auto sm:left-6 sm:top-6">
           <div className="mr-1 hidden items-center gap-1.5 sm:flex">
             {slides.map((s, i) => (
               <button
