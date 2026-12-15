@@ -1,6 +1,7 @@
 "use client";
 
-import { Radio, ShieldCheck, Zap } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Radio, ShieldCheck, Zap } from "lucide-react";
 import { BrandMark } from "@/components/brand/mark";
 import { useBrand } from "@/components/shell/brand-provider";
 import { PLATFORM_NAME } from "@/lib/brand";
@@ -43,6 +44,12 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
         style={background}
       >
         <div className="relative w-full max-w-[440px]">
+          <Link
+            href="/"
+            className="mb-4 inline-flex items-center gap-1.5 text-sm text-white/70 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="size-4" /> Back to home
+          </Link>
           <div className="mb-6">{mark}</div>
           <div className="rounded-2xl bg-background p-6 text-foreground shadow-float md:p-10">{children}</div>
           <Footer brandName={brand.name} showPoweredBy={login.showPoweredBy} className="mt-6 text-white/70" />
@@ -100,8 +107,16 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
         <Footer brandName={brand.name} showPoweredBy={login.showPoweredBy} className="relative text-white/50" />
       </div>
 
-      <div className="flex items-center justify-center bg-background p-6 md:p-10">
-        <div className="w-full max-w-[400px]">{children}</div>
+      <div className="relative flex items-center justify-center bg-background p-6 md:p-10">
+        <div className="w-full max-w-[400px]">
+          <Link
+            href="/"
+            className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" /> Back to home
+          </Link>
+          {children}
+        </div>
       </div>
     </div>
   );
