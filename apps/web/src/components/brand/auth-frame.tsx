@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, Radio, ShieldCheck, Zap } from "lucide-react";
 import { BrandMark } from "@/components/brand/mark";
@@ -14,6 +15,13 @@ const FEATURES = [
 
 export function AuthFrame({ children }: { children: React.ReactNode }) {
   const { brand } = useBrand();
+
+  /* Scroll position can carry over from a deep-scrolled page (landing →
+     login) and clamp to this shorter page's bottom — dumping the visitor
+     on the footer. Auth pages always start at the top. */
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const login = brand.login;
   const background = login.backgroundDataUrl
     ? {
