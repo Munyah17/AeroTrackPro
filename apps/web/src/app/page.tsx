@@ -7,6 +7,8 @@ import { QuickApply } from "@/components/marketing/quick-apply";
 import {
   ArrowRight,
   BadgeCheck,
+  Beef,
+  Fence,
   Fuel,
   Gauge,
   LocateFixed,
@@ -14,6 +16,7 @@ import {
   Radio,
   Route,
   ShieldCheck,
+  Siren,
   Ticket,
   Truck,
   Wrench,
@@ -36,6 +39,13 @@ const corporatePoints = [
   { icon: Zap, text: "Alarms, geofences and SOS events watched around the clock." },
   { icon: Fuel, text: "Fuel coupons and monitoring that stop leakage in days." },
   { icon: BadgeCheck, text: "Insurance, servicing and repairs handled for you." },
+];
+
+const livestockPoints = [
+  { icon: Beef, text: "Every animal tagged — cattle, goats and sheep on one herd register." },
+  { icon: Fence, text: "Geofence the kraal and paddocks — instant alert when an animal strays." },
+  { icon: Siren, text: "Night-movement and theft alarms straight to your phone by SMS or app." },
+  { icon: MapPin, text: "Graze history — see where the herd feeds and how far it ranges." },
 ];
 
 const packages = [
@@ -112,6 +122,33 @@ export default function LandingPage() {
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-card transition-colors hover:bg-primary/90"
           >
             Talk to us about your fleet <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* ── Livestock & Kraal ── */}
+      <section id="livestock" className="mx-auto max-w-6xl px-6 py-16">
+        <SectionHeading
+          kicker="For Farmers & Ranchers"
+          title="Livestock Tracking & Kraal Management"
+          sub="GPS collars and ear tags on cattle and goats — see where the herd grazes, and get alerted the moment an animal leaves the kraal."
+        />
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {livestockPoints.map((item) => (
+            <li key={item.text} className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-5 text-center shadow-card">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <item.icon className="size-5" />
+              </span>
+              <span className="text-sm leading-relaxed">{item.text}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 text-center">
+          <Link
+            href="/apply"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-card transition-colors hover:bg-primary/90"
+          >
+            Talk to us about your herd <ArrowRight className="size-4" />
           </Link>
         </div>
       </section>

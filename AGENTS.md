@@ -34,8 +34,10 @@ pnpm --filter @aerotrack/web build                # production build
 
 ## Deploy
 
-- Production: https://www.aerotrack.live — Vercel project `aero-track-pro-web`
-  (`prj_JFkorD7nhh7c4rDXs450JbpSDorZ`), repo `Munyah17/AeroTrackPro` (repoId 1291215391).
+- Production: https://www.aerotrack.live — Vercel project `aerotrack-pro-app`
+  on team `team_ZaWqrq8FtqnHP1xF1z1LMuMT` (the old `aero-track-pro-web` /
+  `prj_JFkorD7nhh7c4rDXs450JbpSDorZ` project 404s — renamed/recreated).
+  Repo `Munyah17/AeroTrackPro` (repoId 1291215391).
 - Git-triggered deploys are BLOCKED (commit-author permission). Deploy via API:
   `POST /v13/deployments` with `gitSource: {type:"github", repoId:1291215391, ref:"main", sha:<full-sha>}`
   and `target:"production"`, then poll until `readyState=READY`.

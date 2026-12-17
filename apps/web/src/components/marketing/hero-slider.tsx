@@ -51,6 +51,8 @@ export function HeroSlider() {
           src={s.image_url}
           alt=""
           aria-hidden={i !== index}
+          fetchPriority={i === index ? "high" : "low"}
+          decoding="async"
           className={cn(
             "absolute inset-0 size-full object-cover transition-opacity duration-1000",
             i === index ? "opacity-100" : "opacity-0",
