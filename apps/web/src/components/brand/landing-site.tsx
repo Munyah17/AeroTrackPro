@@ -74,7 +74,7 @@ function FleetCommand({ brand }: { brand: BrandConfig }) {
       <main className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:py-20">
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/55">{brand.tagline}</p>
-          <h1 className="mt-3 max-w-xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+          <h1 className="mt-3 max-w-xl text-4xl font-medium tracking-tight text-balance sm:text-5xl">
             {brand.login.headline}
           </h1>
           <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/70">
@@ -127,7 +127,7 @@ function TrackerStore({ brand }: { brand: BrandConfig }) {
         <p className="text-[12px] font-semibold uppercase tracking-[0.14em]" style={{ color: brand.primary }}>
           {brand.tagline}
         </p>
-        <h1 className="mt-2 max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+        <h1 className="mt-2 max-w-2xl text-4xl font-medium tracking-tight text-balance sm:text-5xl">
           Track your car from a site that looks like {brand.name}.
         </h1>
         <p className="mt-4 max-w-xl text-[15px] text-muted-foreground">
@@ -183,7 +183,7 @@ function OperationsDesk({ brand }: { brand: BrandConfig }) {
         ))}
       </div>
       <main className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
-        <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance">{brand.login.headline}</h1>
+        <h1 className="max-w-2xl text-4xl font-medium tracking-tight text-balance">{brand.login.headline}</h1>
         <p className="mt-3 max-w-xl text-[15px] text-muted-foreground">{brand.tagline}</p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {jobs.map((job) => (
@@ -206,7 +206,7 @@ function SimpleSignIn({ brand }: { brand: BrandConfig }) {
       <div className="flex flex-col justify-between px-4 py-8 text-white sm:px-10" style={{ background: brand.primary }}>
         <Wordmark brand={brand} />
         <div className="py-12">
-          <h1 className="max-w-md text-4xl font-bold tracking-tight text-balance">{brand.login.headline}</h1>
+          <h1 className="max-w-md text-4xl font-medium tracking-tight text-balance">{brand.login.headline}</h1>
           <p className="mt-4 max-w-sm text-[15px] text-white/80">{brand.tagline}</p>
         </div>
         <SiteFooter brand={brand} className="text-[12px] text-white/70" />

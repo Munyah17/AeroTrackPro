@@ -158,7 +158,7 @@ export default function SupportedDevicesPage() {
           <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-primary">
             Hardware
           </p>
-          <h1 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="mt-3 max-w-2xl text-3xl font-medium tracking-tight sm:text-4xl">
             Supported devices
           </h1>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
@@ -215,7 +215,7 @@ export default function SupportedDevicesPage() {
 
         {/* ── not listed? ── */}
         <section className="mt-14 rounded-2xl border border-border bg-card p-6 text-center shadow-card sm:p-8">
-          <h2 className="text-xl font-bold tracking-tight">Don&rsquo;t see your model?</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Don&rsquo;t see your model?</h2>
           <p className="mx-auto mt-3 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground">
             Most re-badged and clone hardware speaks one of the protocols above —
             if the label differs but the sticker model family matches, it very
@@ -244,7 +244,7 @@ export default function SupportedDevicesPage() {
             <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
               Installers &amp; resellers
             </p>
-            <h3 className="mt-1.5 text-lg font-bold tracking-tight">
+            <h3 className="mt-1.5 text-lg font-semibold tracking-tight">
               Everything on this page runs at $3 / device / month
             </h3>
             <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted-foreground">

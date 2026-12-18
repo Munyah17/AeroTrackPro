@@ -120,7 +120,7 @@ export function DownloadClient({ qrDataUrl, downloadUrl }: { qrDataUrl: string; 
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3.5 py-1.5 text-[12px] font-semibold text-primary">
             <Download className="size-3.5" /> Installable web app — no app store needed
           </div>
-          <h1 className="mx-auto mt-4 max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-5xl">
+          <h1 className="mx-auto mt-4 max-w-2xl text-3xl font-medium tracking-tight text-balance sm:text-5xl">
             {brand.name} on your phone
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[14.5px] leading-relaxed text-muted-foreground sm:text-[15.5px]">

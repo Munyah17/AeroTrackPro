@@ -70,7 +70,7 @@ export function HeroSlider() {
       {/* slide content — pb also reserves room for the controls on mobile */}
       <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-5 pb-24 sm:px-6 sm:pb-16">
         <div key={slide.id} className="max-w-2xl">
-          <h1 className="text-balance text-3xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl">
+          <h1 className="text-balance text-2xl font-medium leading-[1.15] tracking-tight text-white sm:text-4xl">
             {slide.title}
           </h1>
           <p className="mt-4 max-w-xl text-balance text-[15px] leading-relaxed text-white/80 sm:text-lg">

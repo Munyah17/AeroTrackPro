@@ -24,7 +24,7 @@ export default function DocsPage() {
           <ArrowLeft className="size-4" /> Back
         </Button>
 
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Tracker setup docs</h1>
+        <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Tracker setup docs</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Everything you need to get a phone or laptop reporting to AeroTrack Pro.
         </p>

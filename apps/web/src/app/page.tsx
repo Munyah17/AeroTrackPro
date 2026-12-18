@@ -222,7 +222,7 @@ export default function LandingPage() {
               <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
                 For installers &amp; resellers
               </p>
-              <h3 className="mt-1.5 text-lg font-bold tracking-tight">
+              <h3 className="mt-1.5 text-lg font-semibold tracking-tight">
                 Already fit trackers? Put your devices on AeroTrack
               </h3>
               <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
@@ -257,7 +257,7 @@ export default function LandingPage() {
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_120%_at_50%_0%,oklch(1_0_0/0.12),transparent_60%)]"
           />
-          <h2 className="text-balance text-3xl font-bold tracking-tight text-white">
+          <h2 className="text-balance text-3xl font-semibold tracking-tight text-white">
             Ready to protect your fleet?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-balance text-white/80">

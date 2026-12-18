@@ -65,7 +65,7 @@ export default function ApplyPage() {
           <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-primary">
             Applications
           </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-medium tracking-tight sm:text-4xl">
             Apply for tracking — get fitted this week
           </h1>
           <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-muted-foreground">

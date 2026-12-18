@@ -64,7 +64,7 @@ export default function SupportedVehiclesPage() {
 
       <main className="mx-auto max-w-6xl px-5 py-10">
         <div className="max-w-3xl">
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
             Vehicle Installation Guide
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-slate-600">

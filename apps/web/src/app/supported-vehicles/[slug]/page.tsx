@@ -88,7 +88,7 @@ export default function VehicleProfilePage() {
 
         <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">{profileTitle(profile)}</h1>
+            <h1 className="text-3xl font-medium tracking-tight">{profileTitle(profile)}</h1>
             <div className="mt-2 flex flex-wrap gap-2 text-[11.5px] font-semibold">
               <span className="rounded-full bg-slate-200 px-2.5 py-1">{CATEGORY_LABEL[profile.category]}</span>
               {profile.market && (

@@ -94,7 +94,7 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
         <div className="relative">{mark}</div>
 
         <div className="relative max-w-md">
-          <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight">{login.headline}</h1>
+          <h1 className="text-balance text-4xl font-medium leading-tight tracking-tight">{login.headline}</h1>
           <p className="mt-4 text-[15px] leading-relaxed text-white/75">
             {brand.name === PLATFORM_NAME
               ? "Live tracking, geofencing, fuel monitoring, driver behavior and remote immobilization — one mission-control platform for your entire fleet."
